@@ -238,6 +238,8 @@ goto r_menu
 :z_ricostruisci
 set "TGT=C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS"
 if defined MSYS_TARGET_OVERRIDE set "TGT=%MSYS_TARGET_OVERRIDE%"
+rem blocco: se il navigatore sta dentro la MSYS originale, Z e' bloccata del tutto
+if /I "%~dp0"=="C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\" goto z_bloccato
 rem blocco: la MSYS originale non si ricostruisce con Z
 if /I "%TGT%"=="C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS" goto z_bloccato
 cls
@@ -283,6 +285,10 @@ cls
 echo ************************************************************
 echo ***   Z  BLOCCATA
 echo ************************************************************
+echo Z e' bloccata: il navigatore sta nella MSYS originale oppure la destinazione e' la MSYS originale.
+echo Navigatore: %~dp0
+echo Destinazione: %TGT%
+rem (riga originale sotto)
 echo La cartella di destinazione e' la MSYS ORIGINALE:
 echo %TGT%
 echo Z non ricostruisce mai la MSYS originale: e' bloccata di proposito.
