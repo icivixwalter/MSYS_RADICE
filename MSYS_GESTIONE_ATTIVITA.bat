@@ -238,6 +238,8 @@ goto r_menu
 :z_ricostruisci
 set "TGT=C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS"
 if defined MSYS_TARGET_OVERRIDE set "TGT=%MSYS_TARGET_OVERRIDE%"
+rem blocco: la MSYS originale non si ricostruisce con Z
+if /I "%TGT%"=="C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS" goto z_bloccato
 cls
 echo ************************************************************
 echo ***   Z  RICOSTRUZIONE DA ZERO DA GITHUB  (aiuto)
@@ -275,6 +277,20 @@ rem se il navigatore gira DENTRO la cartella MSYS non si puo' rinominare: si cop
 if /I "%~dp0"=="%TGT%\" goto z_copia_in_temp
 goto z_esegui
 
+if /I "%TGT%"=="C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS" goto z_bloccato
+:z_bloccato
+cls
+echo ************************************************************
+echo ***   Z  BLOCCATA
+echo ************************************************************
+echo La cartella di destinazione e' la MSYS ORIGINALE:
+echo %TGT%
+echo Z non ricostruisce mai la MSYS originale: e' bloccata di proposito.
+echo Per le prove usa MSYS_TARGET_OVERRIDE con una cartella di prova.
+echo ************************************************************
+pause
+goto menu
+
 :z_copia_in_temp
 echo.
 echo TI TROVI IN MSYS: NON POSSO RINOMINARE LA CARTELLA DA DENTRO.
@@ -297,6 +313,7 @@ set "TGT=%~2"
 goto z_esegui
 
 :z_esegui
+if /I "%TGT%"=="C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS" goto z_bloccato
 set "STAMP="
 for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy_MM_dd_HHmmss"') do set "STAMP=%%i"
 set "OLDNAME="
