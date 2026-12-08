@@ -24,6 +24,7 @@ set "PY=py -3"
 where py >nul 2>nul
 if errorlevel 1 set "PY=python"
 
+if /I "%~1"=="/ZTEMP" goto z_da_tmp_child
 rem ============================ MENU PRINCIPALE ============================
 :menu
 cls
@@ -235,46 +236,111 @@ wt -p "ACCESS MSYS"
 goto r_menu
 
 :z_ricostruisci
+set "TGT=C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS"
+if defined MSYS_TARGET_OVERRIDE set "TGT=%MSYS_TARGET_OVERRIDE%"
 cls
 echo ************************************************************
 echo ***   Z  RICOSTRUZIONE DA ZERO DA GITHUB  (aiuto)
 echo ************************************************************
-echo Cosa fa questa voce:
-echo  1. controlla che Access sia chiuso;
-echo  2. sposta TUTTE le cartelle di MSYS (repository, master plan, 08_BAT,
-echo     06_SALVATAGGI, database, log) nella cartella di backup
-echo     ..\MSYS_VECCHIA_data-ora  (niente viene cancellato);
-echo  3. scarica da GitHub MSys_DEF_MSYS_PROJECT e poi tutti i repository;
-echo  4. ricrea i livelli di cartelle.
+echo Cartella MSYS da ricostruire: %TGT%
 echo.
-echo Cosa resta: questo navigatore e i file liberi della radice.
-echo Cosa NON torna da GitHub: database .mdb, archivi 06_SALVATAGGI, log.
-echo Quelli si ricopiano a mano dalla cartella MSYS_VECCHIA_data-ora.
+echo COSA FA, PASSO PER PASSO:
+echo  1. controlla che Access sia chiuso;
+echo  2. se la cartella MSYS esiste, la RINOMINA in MSYS_OLD (nulla si cancella);
+echo  3. crea la nuova cartella MSYS e ci clona da GitHub il repository MSYS_RADICE
+echo     (navigatore e file liberi);
+echo  4. clona da GitHub MSys_DEF_MSYS_PROJECT (script e master plan);
+echo  5. clona da GitHub tutti gli altri repository e crea i livelli di cartelle;
+echo  6. se tutto va bene: la nuova MSYS e' pronta e MSYS_OLD resta come copia di recupero;
+echo     se qualcosa fallisce: la nuova diventa MSYS_FALLITA_data-ora e
+echo     MSYS_OLD torna a chiamarsi MSYS, cioe' la situazione di prima.
+echo.
+echo NON TORNA DA GITHUB: database .mdb, archivi 06_SALVATAGGI, log.
+echo Restano in MSYS_OLD: li copi tu nella nuova MSYS.
+echo.
+echo CESTINO: MSYS_OLD NON viene cancellata in automatico. Quando sei sicuro
+echo (dopo il collaudo M poi C e i salvataggi) la mandi tu nel cestino a mano.
 echo ************************************************************
 set "CONF="
 set /p "CONF=Per continuare digita SI (altro = annulla): "
 if /I not "%CONF%"=="SI" ( echo Annullato, nulla e' stato toccato. & pause & goto menu )
 echo.
-echo ULTIMA CONFERMA: la cartella MSYS verra' ricostruita da GitHub.
+echo ULTIMA CONFERMA: la cartella %TGT% verra' ricostruita da GitHub.
 set "CONF="
 set /p "CONF=Digita di nuovo SI per procedere (altro = annulla): "
 if /I not "%CONF%"=="SI" ( echo Annullato, nulla e' stato toccato. & pause & goto menu )
 call :controlla_access
 if errorlevel 1 ( pause & goto menu )
-for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy_MM_dd_HHmmss"') do set "STAMP=%%i"
-set "ZROOT=%~dp0"
-set "ZVECCHIA=%~dp0..\MSYS_VECCHIA_%STAMP%"
-echo Sposto le cartelle in "%ZVECCHIA%" ...
-powershell -NoProfile -Command "New-Item -ItemType Directory -Path $env:ZVECCHIA -Force | Out-Null; Get-ChildItem -LiteralPath $env:ZROOT -Directory -Force | Where-Object { $_.Name -ne '.git' } | ForEach-Object { Move-Item -LiteralPath $_.FullName -Destination $env:ZVECCHIA }"
-if errorlevel 1 ( echo ERRORE nello spostamento: controlla la cartella MSYS_VECCHIA. & pause & goto menu )
-if not exist "%DEF%\.git" git clone https://github.com/icivixwalter/MSys_DEF_MSYS_PROJECT.git "%DEF%"
-if errorlevel 1 ( echo ERRORE: clone di MSys_DEF_MSYS_PROJECT non riuscito. & pause & goto menu )
-echo Ricostruisco livelli e repository da GitHub ...
-%PS% "%STR%\RICOSTRUISCI_LIVELLI.ps1"
-if errorlevel 1 ( echo RICOSTRUZIONE CON ERRORI: vedi sopra. ) else ( echo RICOSTRUZIONE COMPLETATA. )
+rem se il navigatore gira DENTRO la cartella MSYS non si puo' rinominare: si copia in TEMP e si continua da li'
+if /I "%~dp0"=="%TGT%\" goto z_copia_in_temp
+goto z_esegui
+
+:z_copia_in_temp
 echo.
-echo Cartella precedente conservata in: %ZVECCHIA%
-echo Da ricopiare a mano: database .mdb e archivi 06_SALVATAGGI.
+echo TI TROVI IN MSYS: NON POSSO RINOMINARE LA CARTELLA DA DENTRO.
+echo Copio il navigatore in una cartella temporanea e continuo da li'.
+set "ZTMP=%TEMP%\MSYS_NAV_%RANDOM%"
+mkdir "%ZTMP%" 2>nul
+copy /Y "%~dp0MSYS_GESTIONE_ATTIVITA.bat" "%ZTMP%\" >nul
+cd /d "%TEMP%"
+call "%ZTMP%\MSYS_GESTIONE_ATTIVITA.bat" /ZTEMP "%TGT%"
+rd /s /q "%ZTMP%" 2>nul
+echo.
+echo Il lavoro e' proseguito dalla cartella temporanea.
+echo Quando la nuova MSYS e' pronta, apri il navigatore dentro la nuova cartella MSYS.
+pause
+exit /b 0
+
+:z_da_tmp_child
+set "DA_TEMP=1"
+set "TGT=%~2"
+goto z_esegui
+
+:z_esegui
+set "STAMP="
+for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy_MM_dd_HHmmss"') do set "STAMP=%%i"
+set "OLDNAME="
+if exist "%TGT%\" (
+  set "ZTGT=%TGT%"
+  for /f %%i in ('powershell -NoProfile -Command "$p=Split-Path $env:ZTGT; $n='MSYS_OLD'; if (Test-Path (Join-Path $p $n)) { $n='MSYS_OLD_'+$env:STAMP }; $n"') do set "OLDNAME=%%i"
+  powershell -NoProfile -Command "Rename-Item -LiteralPath $env:ZTGT -NewName $env:OLDNAME"
+  if errorlevel 1 (
+    echo ERRORE: non riesco a rinominare MSYS. Chiudi Access, Esplora risorse e Sublime, poi riprova.
+    set "OLDNAME="
+    pause
+    goto menu
+  )
+)
+if defined OLDNAME echo Rinomino la cartella MSYS in %OLDNAME%
+set "FALLITO=0"
+echo Clono MSYS_RADICE da GitHub ...
+git clone -q https://github.com/icivixwalter/MSYS_RADICE.git "%TGT%"
+if errorlevel 1 set "FALLITO=1"
+set "TDEF=%TGT%\00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT"
+if "%FALLITO%"=="0" if not exist "%TDEF%\.git" git clone -q https://github.com/icivixwalter/MSys_DEF_MSYS_PROJECT.git "%TDEF%"
+if "%FALLITO%"=="0" if not exist "%TDEF%\.git" set "FALLITO=1"
+if "%FALLITO%"=="0" echo Ricostruisco livelli e repository da GitHub ...
+if "%FALLITO%"=="0" powershell -NoProfile -ExecutionPolicy Bypass -File "%TDEF%\STRUMENTI\RICOSTRUISCI_LIVELLI.ps1"
+if errorlevel 1 set "FALLITO=1"
+if "%FALLITO%"=="1" (
+  echo.
+  echo RICOSTRUZIONE NON RIUSCITA: ripristino la situazione precedente.
+  set "ZTGT=%TGT%"
+  set "ZOLD=%OLDNAME%"
+  powershell -NoProfile -Command "$p=Split-Path $env:ZTGT; $f='MSYS_FALLITA_'+$env:STAMP; if (Test-Path $env:ZTGT) { Rename-Item -LiteralPath $env:ZTGT -NewName $f }; if ($env:ZOLD) { Rename-Item -LiteralPath (Join-Path $p $env:ZOLD) -NewName (Split-Path $env:ZTGT -Leaf) }"
+  echo La nuova cartella e' in MSYS_FALLITA_%STAMP% : puoi cancellarla a mano.
+  echo Dai messaggi sopra capisci dove si e' fermato.
+  pause
+  goto menu
+)
+echo.
+echo MSYS NUOVA RICOSTRUITA DA GITHUB.
+if defined OLDNAME echo La cartella precedente e' in %OLDNAME% : e' il recupero.
+echo Passi successivi:
+echo  1. copia nella nuova MSYS i database .mdb e gli archivi 06_SALVATAGGI;
+echo  2. fai il collaudo: M poi C;
+if defined OLDNAME echo  3. quando sei sicuro, manda %OLDNAME% nel cestino A MANO.
+if "%DA_TEMP%"=="1" exit /b 0
 pause
 goto menu
 
