@@ -1,0 +1,2 @@
+# i bat restano con fine riga CRLF nel repository (cmd non legge bene i file in LF)
+*.bat -text
