@@ -237,8 +237,9 @@ wt -p "ACCESS MSYS"
 goto r_menu
 
 :z_ricostruisci
-set "TGT=C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS"
-if defined MSYS_TARGET_OVERRIDE set "TGT=%MSYS_TARGET_OVERRIDE%"
+rem la cartella da ricostruire e' quella in cui si trova il navigatore (nessuna variabile)
+set "TGT=%~dp0"
+if "%TGT:~-1%"=="\" set "TGT=%TGT:~0,-1%"
 rem blocco: se il navigatore sta dentro la MSYS originale, Z e' bloccata del tutto
 if /I "%~dp0"=="C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\" goto z_bloccato
 rem blocco: la MSYS originale non si ricostruisce con Z
@@ -293,7 +294,7 @@ rem (riga originale sotto)
 echo La cartella di destinazione e' la MSYS ORIGINALE:
 echo %TGT%
 echo Z non ricostruisce mai la MSYS originale: e' bloccata di proposito.
-echo Per le prove usa MSYS_TARGET_OVERRIDE con una cartella di prova.
+echo Per le prove copia il navigatore in una cartella di prova e lanciala da li'.
 echo ************************************************************
 pause
 goto menu
