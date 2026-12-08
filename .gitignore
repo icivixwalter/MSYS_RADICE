@@ -1,0 +1,8 @@
+﻿# MSYS_RADICE: solo i file liberi della cartella madre.
+# Tutto escluso di default (cartelle dei progetti, database, log, archivi).
+*
+!/.gitignore
+!/MSYS_GESTIONE_ATTIVITA.bat
+!/Project_MSYS_ATTIVA_GEST.sublime-project
+!/Project_MSYS_PROJECT.sublime-workspace
+!/REAME_MSYS_PROJECT.MD
