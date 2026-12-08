@@ -322,13 +322,15 @@ if "%FALLITO%"=="0" if not exist "%TDEF%\.git" set "FALLITO=1"
 if "%FALLITO%"=="0" echo Ricostruisco livelli e repository da GitHub ...
 if "%FALLITO%"=="0" powershell -NoProfile -ExecutionPolicy Bypass -File "%TDEF%\STRUMENTI\RICOSTRUISCI_LIVELLI.ps1"
 if errorlevel 1 set "FALLITO=1"
+set "HAVE_NEW="
+if exist "%TGT%\" set "HAVE_NEW=1"
 if "%FALLITO%"=="1" (
   echo.
   echo RICOSTRUZIONE NON RIUSCITA: ripristino la situazione precedente.
   set "ZTGT=%TGT%"
   set "ZOLD=%OLDNAME%"
   powershell -NoProfile -Command "$p=Split-Path $env:ZTGT; $f='MSYS_FALLITA_'+$env:STAMP; if (Test-Path $env:ZTGT) { Rename-Item -LiteralPath $env:ZTGT -NewName $f }; if ($env:ZOLD) { Rename-Item -LiteralPath (Join-Path $p $env:ZOLD) -NewName (Split-Path $env:ZTGT -Leaf) }"
-  echo La nuova cartella e' in MSYS_FALLITA_%STAMP% : puoi cancellarla a mano.
+  if defined HAVE_NEW echo La nuova cartella e' in MSYS_FALLITA_%STAMP% : puoi cancellarla a mano.
   echo Dai messaggi sopra capisci dove si e' fermato.
   pause
   goto menu
