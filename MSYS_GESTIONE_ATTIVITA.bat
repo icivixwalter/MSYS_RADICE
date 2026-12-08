@@ -10,6 +10,7 @@ rem  M MASTER PLAN   A apri  R rigenera generale+menu  M microprogetti  C collau
 rem  G GIT COLLETT.  T stato  P pull  C commit  U push  F manifesti hash
 rem  S SALVATAGGI    T tutti i progetti  U un solo progetto
 rem  R PROFILI WT    A aggiorna profili  O apri profilo ACCESS MSYS
+rem  Z RICOSTRUZIONE DA ZERO  aiuto e doppia conferma SI
 rem  I ISTRUZIONI    numeri 1-13 con la spiegazione di ogni attivita'
 rem ==========================================================================
 setlocal
@@ -34,6 +35,7 @@ echo   G  GIT COLLETTIVO   (stato, pull, commit, push, manifesti)
 echo   S  SALVATAGGI 7z    (Access chiuso)
 echo   R  PROFILI WINDOWS TERMINAL
 echo   I  ISTRUZIONI D'USO
+echo   Z  RICOSTRUZIONE DA ZERO DA GITHUB  (aiuto e doppia conferma)
 echo   0  ESCI
 echo ************************************************************
 set "SCELTA="
@@ -43,6 +45,7 @@ if /I "%SCELTA%"=="G" goto g_menu
 if /I "%SCELTA%"=="S" goto s_menu
 if /I "%SCELTA%"=="R" goto r_menu
 if /I "%SCELTA%"=="I" goto i_menu
+if /I "%SCELTA%"=="Z" goto z_ricostruisci
 if "%SCELTA%"=="0" goto fine
 echo Scelta non valida.
 pause
@@ -230,6 +233,50 @@ goto r_menu
 :r_apri
 wt -p "ACCESS MSYS"
 goto r_menu
+
+:z_ricostruisci
+cls
+echo ************************************************************
+echo ***   Z  RICOSTRUZIONE DA ZERO DA GITHUB  (aiuto)
+echo ************************************************************
+echo Cosa fa questa voce:
+echo  1. controlla che Access sia chiuso;
+echo  2. sposta TUTTE le cartelle di MSYS (repository, master plan, 08_BAT,
+echo     06_SALVATAGGI, database, log) nella cartella di backup
+echo     ..\MSYS_VECCHIA_data-ora  (niente viene cancellato);
+echo  3. scarica da GitHub MSys_DEF_MSYS_PROJECT e poi tutti i repository;
+echo  4. ricrea i livelli di cartelle.
+echo.
+echo Cosa resta: questo navigatore e i file liberi della radice.
+echo Cosa NON torna da GitHub: database .mdb, archivi 06_SALVATAGGI, log.
+echo Quelli si ricopiano a mano dalla cartella MSYS_VECCHIA_data-ora.
+echo ************************************************************
+set "CONF="
+set /p "CONF=Per continuare digita SI (altro = annulla): "
+if /I not "%CONF%"=="SI" ( echo Annullato, nulla e' stato toccato. & pause & goto menu )
+echo.
+echo ULTIMA CONFERMA: la cartella MSYS verra' ricostruita da GitHub.
+set "CONF="
+set /p "CONF=Digita di nuovo SI per procedere (altro = annulla): "
+if /I not "%CONF%"=="SI" ( echo Annullato, nulla e' stato toccato. & pause & goto menu )
+call :controlla_access
+if errorlevel 1 ( pause & goto menu )
+for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy_MM_dd_HHmmss"') do set "STAMP=%%i"
+set "ZROOT=%~dp0"
+set "ZVECCHIA=%~dp0..\MSYS_VECCHIA_%STAMP%"
+echo Sposto le cartelle in "%ZVECCHIA%" ...
+powershell -NoProfile -Command "New-Item -ItemType Directory -Path $env:ZVECCHIA -Force | Out-Null; Get-ChildItem -LiteralPath $env:ZROOT -Directory -Force | Where-Object { $_.Name -ne '.git' } | ForEach-Object { Move-Item -LiteralPath $_.FullName -Destination $env:ZVECCHIA }"
+if errorlevel 1 ( echo ERRORE nello spostamento: controlla la cartella MSYS_VECCHIA. & pause & goto menu )
+if not exist "%DEF%\.git" git clone https://github.com/icivixwalter/MSys_DEF_MSYS_PROJECT.git "%DEF%"
+if errorlevel 1 ( echo ERRORE: clone di MSys_DEF_MSYS_PROJECT non riuscito. & pause & goto menu )
+echo Ricostruisco livelli e repository da GitHub ...
+%PS% "%STR%\RICOSTRUISCI_LIVELLI.ps1"
+if errorlevel 1 ( echo RICOSTRUZIONE CON ERRORI: vedi sopra. ) else ( echo RICOSTRUZIONE COMPLETATA. )
+echo.
+echo Cartella precedente conservata in: %ZVECCHIA%
+echo Da ricopiare a mano: database .mdb e archivi 06_SALVATAGGI.
+pause
+goto menu
 
 rem ============================ I ISTRUZIONI ===============================
 :i_menu
