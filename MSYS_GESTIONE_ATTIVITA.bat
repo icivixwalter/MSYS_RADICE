@@ -30,6 +30,7 @@ rem ============================ MENU PRINCIPALE ============================
 cls
 echo ************************************************************
 echo ***   MSYS - GESTIONE ATTIVITA   (disco locale C:)
+echo Navigatore in: %~f0
 echo ************************************************************
 echo   M  MASTER PLAN
 echo   G  GIT COLLETTIVO   (stato, pull, commit, push, manifesti)
