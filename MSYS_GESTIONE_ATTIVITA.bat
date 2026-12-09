@@ -24,7 +24,6 @@ set "PY=py -3"
 where py >nul 2>nul
 if errorlevel 1 set "PY=python"
 
-if /I "%~1"=="/ZTEMP" goto z_da_tmp_child
 rem ============================ MENU PRINCIPALE ============================
 :menu
 cls
@@ -237,106 +236,102 @@ wt -p "ACCESS MSYS"
 goto r_menu
 
 :z_ricostruisci
-rem la cartella da ricostruire e' quella in cui si trova il navigatore (nessuna variabile)
-set "TGT=%~dp0"
-if "%TGT:~-1%"=="\" set "TGT=%TGT:~0,-1%"
-rem blocco: se il navigatore sta dentro la MSYS originale, Z e' bloccata del tutto
-if /I "%~dp0"=="C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\" goto z_bloccato
-rem blocco: la MSYS originale non si ricostruisce con Z
-if /I "%TGT%"=="C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS" goto z_bloccato
+rem La MSYS si ricostruisce SEMPRE in C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS.
+rem Il navigatore puo' stare in PROGETTI_MDB o in una cartella di prova (tmp), ma NON dentro MSYS.
+set "NAVDIR=%~dp0"
+if "%NAVDIR:~-1%"=="\" set "NAVDIR=%NAVDIR:~0,-1%"
+set "TGT=C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS"
+echo %NAVDIR%\| findstr /I /C:"\ACCESS\PROGETTI_MDB\MSYS\\" >nul && goto z_blocca_dentro
+if not exist "%TGT%\" goto z_blocca_manca
+set "NONVUOTA="
+for /f "delims=" %%F in ('dir /b /a "%TGT%" 2^>nul') do set "NONVUOTA=1"
+if defined NONVUOTA goto z_blocca_piena
 cls
 echo ************************************************************
 echo ***   Z  RICOSTRUZIONE DA ZERO DA GITHUB  (aiuto)
 echo ************************************************************
-echo Cartella MSYS da ricostruire: %TGT%
+echo PRIMA DI CONFERMARE, a mano:
+echo  1. la MSYS originale (C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS) deve essere rinominata in MSYS2;
+echo  2. deve esistere una cartella MSYS VUOTA, creata da te nella stessa PROGETTI_MDB;
+echo  3. il navigatore puo' stare in PROGETTI_MDB oppure in una cartella di prova (per esempio tmp),
+echo     ma NON dentro MSYS.
+echo Se una di queste cose manca, Z si blocca e non tocca nulla.
+echo.
+echo Cartella da ricostruire: %TGT%
+echo Navigatore:              %NAVDIR%
 echo.
 echo COSA FA, PASSO PER PASSO:
 echo  1. controlla che Access sia chiuso;
-echo  2. se la cartella MSYS esiste, la RINOMINA in MSYS_OLD (nulla si cancella);
-echo  3. crea la nuova cartella MSYS e ci clona da GitHub il repository MSYS_RADICE
+echo  2. clona da GitHub il repository MSYS_RADICE dentro la MSYS vuota
 echo     (navigatore e file liberi);
-echo  4. clona da GitHub MSys_DEF_MSYS_PROJECT (script e master plan);
-echo  5. clona da GitHub tutti gli altri repository e crea i livelli di cartelle;
-echo  6. se tutto va bene: la nuova MSYS e' pronta e MSYS_OLD resta come copia di recupero;
-echo     se qualcosa fallisce: la nuova diventa MSYS_FALLITA_data-ora e
-echo     MSYS_OLD torna a chiamarsi MSYS, cioe' la situazione di prima.
+echo  3. clona da GitHub MSys_DEF_MSYS_PROJECT (script e master plan);
+echo  4. clona da GitHub tutti gli altri repository e crea i livelli di cartelle;
+echo  5. se tutto va bene: la nuova MSYS e' pronta;
+echo     se qualcosa fallisce: la cartella nuova diventa MSYS_FALLITA_data-ora
+echo     e tu rinomini MSYS2 di nuovo in MSYS (cioe' la situazione di prima).
 echo.
 echo NON TORNA DA GITHUB: database .mdb, archivi 06_SALVATAGGI, log.
-echo Restano in MSYS_OLD: li copi tu nella nuova MSYS.
+echo Restano in MSYS2: li copi tu nella nuova MSYS.
 echo.
-echo CESTINO: MSYS_OLD NON viene cancellata in automatico. Quando sei sicuro
+echo CESTINO: MSYS2 NON viene cancellata in automatico. Quando sei sicuro
 echo (dopo il collaudo M poi C e i salvataggi) la mandi tu nel cestino a mano.
 echo ************************************************************
 set "CONF="
 set /p "CONF=Per continuare digita SI (altro = annulla): "
 if /I not "%CONF%"=="SI" ( echo Annullato, nulla e' stato toccato. & pause & goto menu )
 echo.
-echo ULTIMA CONFERMA: la cartella %TGT% verra' ricostruita da GitHub.
+echo ULTIMA CONFERMA: la cartella %TGT% verra' riempita con il contenuto di GitHub.
 set "CONF="
 set /p "CONF=Digita di nuovo SI per procedere (altro = annulla): "
 if /I not "%CONF%"=="SI" ( echo Annullato, nulla e' stato toccato. & pause & goto menu )
 call :controlla_access
 if errorlevel 1 ( pause & goto menu )
-rem se il navigatore gira DENTRO la cartella MSYS non si puo' rinominare: si copia in TEMP e si continua da li'
-if /I "%~dp0"=="%TGT%\" goto z_copia_in_temp
 goto z_esegui
 
-if /I "%TGT%"=="C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS" goto z_bloccato
-:z_bloccato
+:z_blocca_dentro
 cls
 echo ************************************************************
-echo ***   Z  BLOCCATA
+echo ***   Z  BLOCCATA: il navigatore e' dentro la cartella MSYS
 echo ************************************************************
-echo Z e' bloccata: il navigatore sta nella MSYS originale oppure la destinazione e' la MSYS originale.
-echo Navigatore: %~dp0
-echo Destinazione: %TGT%
-rem (riga originale sotto)
-echo La cartella di destinazione e' la MSYS ORIGINALE:
-echo %TGT%
-echo Z non ricostruisce mai la MSYS originale: e' bloccata di proposito.
-echo Per le prove copia il navigatore in una cartella di prova e lanciala da li'.
+echo Sposta MSYS_GESTIONE_ATTIVITA.bat fuori da MSYS, per esempio in
+echo PROGETTI_MDB oppure in una cartella di prova (tmp), e lancia Z da li'.
+echo Navigatore: %NAVDIR%
 echo ************************************************************
 pause
 goto menu
 
-:z_copia_in_temp
-echo.
-echo TI TROVI IN MSYS: NON POSSO RINOMINARE LA CARTELLA DA DENTRO.
-echo Copio il navigatore in una cartella temporanea e continuo da li'.
-set "ZTMP=%TEMP%\MSYS_NAV_%RANDOM%"
-mkdir "%ZTMP%" 2>nul
-copy /Y "%~dp0MSYS_GESTIONE_ATTIVITA.bat" "%ZTMP%\" >nul
-cd /d "%TEMP%"
-call "%ZTMP%\MSYS_GESTIONE_ATTIVITA.bat" /ZTEMP "%TGT%"
-rd /s /q "%ZTMP%" 2>nul
-echo.
-echo Il lavoro e' proseguito dalla cartella temporanea.
-echo Quando la nuova MSYS e' pronta, apri il navigatore dentro la nuova cartella MSYS.
+:z_blocca_manca
+cls
+echo ************************************************************
+echo ***   Z  BLOCCATA: manca la cartella MSYS vuota
+echo ************************************************************
+echo Prima fai a mano:
+echo  1. rinomina la MSYS originale in MSYS2 (in C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB);
+echo  2. crea una cartella nuova e vuota chiamata MSYS nella stessa cartella;
+echo  3. torna qui e lancia Z dal navigatore (fuori da MSYS).
+echo Nulla e' stato toccato.
+echo ************************************************************
 pause
-exit /b 0
+goto menu
 
-:z_da_tmp_child
-set "DA_TEMP=1"
-set "TGT=%~2"
-goto z_esegui
+:z_blocca_piena
+cls
+echo ************************************************************
+echo ***   Z  BLOCCATA: la cartella MSYS non e' vuota
+echo ************************************************************
+echo %TGT%
+echo contiene gia' dei file. Z non cancella e non sovrascrive nulla.
+echo Per procedere: rinomina MSYS in MSYS2 (se non l'hai gia' fatto)
+echo e crea una nuova cartella MSYS vuota, poi lancia Z di nuovo.
+echo Nulla e' stato toccato.
+echo ************************************************************
+pause
+goto menu
 
 :z_esegui
-if /I "%TGT%"=="C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS" goto z_bloccato
 set "STAMP="
 for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy_MM_dd_HHmmss"') do set "STAMP=%%i"
 set "OLDNAME="
-if exist "%TGT%\" (
-  set "ZTGT=%TGT%"
-  for /f %%i in ('powershell -NoProfile -Command "$p=Split-Path $env:ZTGT; $n='MSYS_OLD'; if (Test-Path (Join-Path $p $n)) { $n='MSYS_OLD_'+$env:STAMP }; $n"') do set "OLDNAME=%%i"
-  powershell -NoProfile -Command "Rename-Item -LiteralPath $env:ZTGT -NewName $env:OLDNAME"
-  if errorlevel 1 (
-    echo ERRORE: non riesco a rinominare MSYS. Chiudi Access, Esplora risorse e Sublime, poi riprova.
-    set "OLDNAME="
-    pause
-    goto menu
-  )
-)
-if defined OLDNAME echo Rinomino la cartella MSYS in %OLDNAME%
 set "FALLITO=0"
 echo Clono MSYS_RADICE da GitHub ...
 git clone -q https://github.com/icivixwalter/MSYS_RADICE.git "%TGT%"
@@ -351,23 +346,22 @@ set "HAVE_NEW="
 if exist "%TGT%\" set "HAVE_NEW=1"
 if "%FALLITO%"=="1" (
   echo.
-  echo RICOSTRUZIONE NON RIUSCITA: ripristino la situazione precedente.
+  echo RICOSTRUZIONE NON RIUSCITA: la nuova cartella diventa MSYS_FALLITA_%STAMP%.
   set "ZTGT=%TGT%"
-  set "ZOLD=%OLDNAME%"
-  powershell -NoProfile -Command "$p=Split-Path $env:ZTGT; $f='MSYS_FALLITA_'+$env:STAMP; if (Test-Path $env:ZTGT) { Rename-Item -LiteralPath $env:ZTGT -NewName $f }; if ($env:ZOLD) { Rename-Item -LiteralPath (Join-Path $p $env:ZOLD) -NewName (Split-Path $env:ZTGT -Leaf) }"
-  if defined HAVE_NEW echo La nuova cartella e' in MSYS_FALLITA_%STAMP% : puoi cancellarla a mano.
+  powershell -NoProfile -Command "if (Test-Path $env:ZTGT) { Rename-Item -LiteralPath $env:ZTGT -NewName ('MSYS_FALLITA_'+$env:STAMP) }"
+  echo Per tornare com'era rinomina MSYS2 di nuovo in MSYS (a mano).
+  if defined HAVE_NEW echo MSYS_FALLITA_%STAMP% puoi cancellarla a mano.
   echo Dai messaggi sopra capisci dove si e' fermato.
   pause
   goto menu
 )
 echo.
 echo MSYS NUOVA RICOSTRUITA DA GITHUB.
-if defined OLDNAME echo La cartella precedente e' in %OLDNAME% : e' il recupero.
+echo La cartella precedente e' in MSYS2 : e' il recupero.
 echo Passi successivi:
 echo  1. copia nella nuova MSYS i database .mdb e gli archivi 06_SALVATAGGI;
 echo  2. fai il collaudo: M poi C;
-if defined OLDNAME echo  3. quando sei sicuro, manda %OLDNAME% nel cestino A MANO.
-if "%DA_TEMP%"=="1" exit /b 0
+echo  3. quando sei sicuro, manda MSYS2 nel cestino A MANO.
 pause
 goto menu
 
@@ -433,6 +427,8 @@ goto ist_fine
 echo 4  COLLAUDO DI TUTTI I DATABASE
 echo Richiede Access CHIUSO. Lancia il collaudo: compila i database su copie in TEMP,
 echo controlla collegamenti rotti, Declare senza PtrSafe, riferimenti VBA mancanti.
+echo SOLO A 64 BIT: i database con codice a 32 bit (Declare senza PtrSafe) sono
+echo ESCLUSI dal collaudo e segnalati in una sezione a parte di MSYS_03_COLLAUDO.
 echo Esito in MSYS_03_COLLAUDO. Va fatto prima del push (13 - 8).
 goto ist_fine
 :ist5
