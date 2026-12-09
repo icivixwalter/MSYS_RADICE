@@ -175,13 +175,14 @@ Codice puro in OBJECT\  ──►  hash di confronto in 05_HASH  ──►  GitH
 
 ## 6. Git
 
-- Nessun commit e nessun push senza richiesta esplicita dell'utente.
+- **Commit automatici**: `S` committa ogni repository che ha modifiche, un commit per repository, con messaggio standard e la riga Co-Authored-By. Non si committa a mano codice o regole senza richiesta.
+- **Push manuale**: il push su GitHub si fa solo con `SI` (R9). Mai `--force`.
 - Prima di ogni modifica si controlla lo stato (`git status`) e si dice all'utente cosa cambia.
 
 ## 7. Allineamento dopo ogni modifica
 
 Ogni modifica ed ogni aggiornamento deve allineare, nell'ordine:
-1. **GitHub**: allineati i livelli che hanno un repository: 00 (`MSys_DEF_MSYS_PROJECT`), 02 (`02_MODELLO_DF`), 03 (`03_ARCHIVI_TB`), 04 (`04_TREEVIEW`), 05 (`05_HASH`), 08 (`08_BAT`), e i file liberi della radice MSYS (repository `MSYS_RADICE`). I commit locali sono committati e, su richiesta, pubblicati.
+1. **GitHub**: allineati i livelli che hanno un repository: 00 (`MSys_DEF_MSYS_PROJECT`), 02 (`02_MODELLO_DF`), 03 (`03_ARCHIVI_TB`), 04 (`04_TREEVIEW`), 05 (`05_HASH`), 08 (`08_BAT`), e i file liberi della radice MSYS (repository `MSYS_RADICE`). I commit li fa `S` in automatico; la pubblicazione su GitHub (push) solo con `SI`.
    - **Tutti i microprogetti** sono salvati su GitHub, **compresi i file liberi** nella cartella del microprogetto (readme, `.md`, `.bat`, `.ps1`, progetti Sublime), escluse le sottocartelle di salvataggio `AA_SALVATAGGI`, `AA_BACKUP_GITHUB` e `BACKUP_*`, che restano solo in locale.
    - **Il livello 06 (`06_SALVATAGGI`) non va mai su GitHub**: resta solo in locale, come archivio di recupero.
    - **Cartelle locali di ogni microprogetto**: `AA_SALVATAGGI`, `AA_BACKUP_GITHUB` e `BACKUP_*` vanno nel `.gitignore` di **tutti** i microprogetti (DFxx, TBxx, UTxx, DEF e progetti cliente), e restano solo in locale. Un microprogetto nuovo parte con queste righe nel `.gitignore`.
