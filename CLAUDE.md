@@ -191,7 +191,7 @@ Ogni modifica ed ogni aggiornamento deve allineare, nell'ordine:
    - Il livello 01 (`01_FORM_MASTER`) non ha ancora un repository: finché non viene creato, non c'è nulla da pubblicare per quel livello.
 2. **Salvataggi**: `S` (salvataggi collettivi) con Access chiuso, dopo che il codice è committato.
 3. **Master plan**: si rigenerano il master plan generale e i micro master plan con `STRUMENTI\genera_master_plan.py` (e `richiami_msys.py` / `menu_msys.py` se cambiano i richiami o il menu).
-4. **Hash (`05_HASH`)**: si rigenerano i manifest del codice puro con `05_HASH\GENERA_MANIFEST_HASH.ps1` (`HASH_GIACOMO_CASA` e `HASH_GIACOMO_UFFICIO`) e si rifà il confronto con `05_HASH\CONFRONTA_HASH.ps1` (`CONFRONTO_CASA.html`). Il manifest deve riflettere il codice committato, non quello prima della modifica.
+4. **Hash (`05_HASH`)**: si rigenerano i manifest del codice puro con `05_HASH\GENERA_MANIFEST_HASH.ps1` (`HASH_GIACOMO_CASA` e `HASH_GIACOMO_UFFICIO`) e si rifà il confronto con `05_HASH\CONFRONTA_HASH.ps1` (`CONFRONTO_CASA.html`). Il manifest deve riflettere il codice committato, non quello prima della modifica. `S` lo fa in automatico per CASA, dopo i commit: rigenera il manifest, committa `05_HASH` e copia i manifest in `06_SALVATAGGI\HASH_SALVATAGGI` (con progressivo). Il manifest UFFICIO si genera solo in ufficio.
 
 Dopo i quattro passi `git status` deve essere pulito, oppure l'utente deve sapere perché non lo è.
 
@@ -420,7 +420,8 @@ Oltre a GitHub, i metadati dei repository (la cartella `.git`, il `.gitignore`, 
 - **Ogni microprogetto**: i salvataggi locali stanno in `AA_SALVATAGGI` dentro la cartella del microprogetto. Lì il salvataggio copia `.git` e `.gitignore` del microprogetto. `AA_SALVATAGGI` non va mai su GitHub.
 - Il `.git` non si cancella e non si sovrascrive: ogni salvataggio è una copia nuova con data.
 - Il salvataggio dei metadati non sostituisce quello di GitHub: si fanno entrambi (il punto 1 della sezione 7 resta valido).
-- In locale si salvano: la cartella `.git` e il `.gitignore` di ogni repository, più l'esito di `git status` di ogni repository nel log del salvataggio. Su GitHub vanno solo i file del repository, incluso il `.gitignore`: la cartella `.git` non si carica come file.
+- In locale si salvano: la cartella `.git` e il `.gitignore` di ogni repository, più l'esito di `git status` di ogni repository nel log del salvataggio.
+- **Manifest hash**: ogni salvataggio copia i manifest CASA (`HASH_GIACOMO_CASA.txt` e `.html`) in `06_SALVATAGGI\HASH_SALVATAGGI`, con data e progressivo, senza sovrascrivere. Il manifest UFFICIO non passa da qui: si genera in ufficio. Su GitHub vanno solo i file del repository, incluso il `.gitignore`: la cartella `.git` non si carica come file.
 
 **Stato di attuazione**: queste regole sono scritte qui; il navigatore e gli script di salvataggio non le fanno ancora tutte. Finché non lo fanno, va dichiarato all'utente.
 
