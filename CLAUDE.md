@@ -1,7 +1,24 @@
-# MSYS - regole per chi modifica il progetto (anche Claude)
+# MSYS - regole di programmazione (CLAUDE.md)
 
-Queste regole valgono per ogni modifica: codice Access, bat, script, master plan e regole.
-Il dettaglio sta nel master plan (`00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\MASTER_PLAN\`): sezione 02b di `MSYS_00_MASTER_PLAN.md`, `MSYS_00_REGOLE_CODIFICA.md`, `MSYS_06_OPERAZIONI_COLLETTIVE.md`, sezione 00b NAVIGATORE. Qui ci sono le regole da rispettare sempre.
+Questo file è l'**unica definizione** delle regole di MSYS. Valgono per tutti i microprogetti (DFxx, TBxx, UTxx, DEF e progetti cliente) e per ogni modifica: codice Access, bat, script, master plan, hash e git.
+Il master plan non contiene regole: mostra questo file come pagina navigabile, nel menu **REGOLE DI PROGRAMMAZIONE**. Prima di ogni modifica si leggono le sezioni che la riguardano, e la lista di controllo della sezione 8.
+
+## 0. Indice e parole chiave
+
+Per trovare subito una regola: scrivi una delle parole della colonna **Parole chiave** nel campo di ricerca del menu (per esempio `regole claude`, `claude`, `regole di programmazione`, `R6`, `64 bit`, `hash`).
+
+| Argomento | Parole chiave | Sezione |
+|---|---|---|
+| Solo a 64 bit | 64 bit, PtrSafe, LongPtr, VBA7, Win64, 32 bit, collaudo | [1](#1-solo-a-64-bit) |
+| Nomi e struttura | nomi, schema, tabelle, Tbl, codici, DF, TB, UT, filtri, Description, 64 caratteri | [2](#2-nomi-codici-e-struttura) |
+| Codice in testo e hash | hash, manifest, OBJECT, mdb, sublime, testo, fine riga | [3](#3-codice-in-testo-e-hash) |
+| Navigatore e salvataggi | navigatore, Z, MSYS2, salvataggi, S, cestino, Access chiuso | [4](#4-navigatore-e-salvataggi) |
+| Master plan e file generati | master plan, genera_master_plan, html, generati, menu | [5](#5-master-plan-e-file-generati) |
+| Git | git, commit, push, pull, SI | [6](#6-git) |
+| Allineamento dopo ogni modifica | allinea, GitHub, salvataggi, hash, master plan, livelli | [7](#7-allineamento-dopo-ogni-modifica) |
+| Regole generali R1-R9 | R1, R2, R3, R4, R5, R6, R7, R8, R9, proprietario, dipendenze, servizi, operazioni collettive | [8](#8-regole-generali-r1-r9) |
+| Esempi di costruzione | esempio, DF14, query, form, sottoform, report | [9](#9-esempi-di-costruzione-microprogetto-msys-df14) |
+| Salvataggi di .git e .gitignore | .git, gitignore, metadati, AA_SALVATAGGI | [10](#10-salvataggi-di-git-e-gitignore) |
 
 ## 1. Solo a 64 bit
 
@@ -11,29 +28,573 @@ Il dettaglio sta nel master plan (`00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT
 - Il ramo `#If VBA7` / `#Win64` è quello compilato. Il ramo `#Else` (32 bit) non si scrive, non si modifica e non si testa.
 - Il collaudo (`M` poi `C`) non prova il 32 bit. Un `Declare` senza `PtrSafe` fuori dai blocchi `#If` è codice a 32 bit puro: il database viene **escluso** dalla compilazione e segnalato a parte in `MSYS_03_COLLAUDO`.
 
-## 2. Nomi e struttura (regole d'oro)
+## 2. Nomi, codici e struttura
+
+### 2.1 Regole d'oro
 
 1. Ogni oggetto appartiene a un progetto e a un microprogetto: il nome lo dice sempre.
-2. Un solo schema di nome: `<PROGETTO>_<MICRO>_T<NN><TIPO>_<RUOLO><NN>_<NOME>`, massimo 64 caratteri. Esempio: `MSY_TB30_T01FRM_M01_LAVORI`.
+2. Un solo schema di nome: `<PROGETTO>_<MICRO>_T<NN><TIPO>_<RUOLO><NN>_<NOME>`, massimo 64 caratteri.
 3. Tabelle: `Msys_<MICRO>_Tbl<NN>_<NOME>`.
 4. Il codice vive in testo dentro `OBJECT\` (solo `.cls .bas .frm .md .bat .ps1`). `.mdb`, `LOGS\`, `BACKUP_*` e `.ldb` restano fuori dal versionamento e dall'hash.
 5. Ogni oggetto ha la Description: nome esteso e attività.
 6. Le dipendenze vanno in una sola direzione (R2); i dati si collegano, il codice si trasferisce (R3).
 7. Niente date o `_OLD` nei nomi degli oggetti in uso: le versioni stanno in git.
 
-## 3. Navigatore e salvataggi
+### 2.2 Progetto e microprogetto
+
+Ogni progetto ha un **codice di progetto** e ogni microprogetto un **codice di microprogetto**.
+
+| Campo | Esempi | Dove si definisce |
+|---|---|---|
+| Progetto (`PROGETTO`) | `MSY`, `LLP`, `CND` | tabella `DFxx` dei codici progetto |
+| Microprogetto (`MICRO`) | `DF14`, `TB30`, `UT01` | nome della cartella di livello 2 |
+
+Codici riservati di microprogetto:
+
+| Codice | Uso |
+|---|---|
+| `DFxx` | definizione: valori (dizionari) usati nei campi dei `TBxx`; è anche il modello da ricopiare con i bat |
+| `TBxx` | archivio di dati. Numero progressivo e univoco, non necessariamente sequenziale (TB10, TB28, TB30 sono validi). Nome significativo |
+| `UTxx` | utilità riusabili (es. ridimensionamento form, classi di servizio). Non sono dati |
+| `DEF` | modello di riferimento per tutti i progetti: solo form master e modelli da copiare |
+
+### 2.3 Schema del nome
+
+`<PROGETTO>_<MICRO>_T<NN><TIPO>_<RUOLO><NN>_<NOME>`
+
+| Parte | Significato | Esempio |
+|---|---|---|
+| `PROGETTO` | progetto proprietario | `MSY` |
+| `MICRO` | microprogetto | `TB30` |
+| `T<NN>` | tabella di riferimento (2 cifre) | `T01` |
+| `TIPO` | tipo oggetto (3 lettere, maiuscolo) | `SEL`, `FRM` |
+| `RUOLO` | ruolo nella gerarchia (1 lettera) | `M`, `S`, `G` |
+| `NN` | progressivo a due cifre | `01` |
+| `NOME` | breve, maiuscolo, parole separate da `_` | `LAVORI` |
+
+Ruoli:
+
+| Ruolo | Significato | Usato per |
+|---|---|---|
+| `M` | master (oggetto principale) | form, report |
+| `S` | sottoggetto (sottoform, sotto-report) | form, report |
+| `G` | generico, senza gerarchia | query, moduli, classi |
+
+Tipi:
+
+| Tipo | Oggetto | Ruolo tipico |
+|---|---|---|
+| `SEL` | query di selezione | `G` |
+| `UPD` | query di aggiornamento | `G` |
+| `DEL` | query di cancellazione | `G` |
+| `INS` | query di inserimento | `G` |
+| `FRM` | form | `M` o `S` |
+| `RPT` | report | `M` o `S` |
+| `MDL` | modulo standard | `G` |
+| `CLS` | classe | `G` |
+
+Esempi:
+
+| Oggetto | Nome |
+|---|---|
+| tabella 1 di TB30 | `Msys_TB30_Tbl01_MASTER` |
+| query di selezione generica sulla tabella 1 | `MSY_TB30_T01SEL_G01_MASTER` |
+| form master della tabella 1 | `MSY_TB30_T01FRM_M01_LAVORI` |
+| sottoform della master | `MSY_TB30_T01FRM_S01_ELENCO` |
+| seconda sottoform | `MSY_TB30_T01FRM_S02_DETTAGLIO` |
+| report master | `MSY_TB30_T01RPT_M01_STAMPA` |
+| sotto-report | `MSY_TB30_T01RPT_S01_RIGHE` |
+| modulo di servizio | `MSY_TB30_T01MDL_G01_CONTROLLO` |
+| classe | `MSY_UT02_T01CLS_G01_FILE` |
+
+Filtri che il nome permette:
+
+| Filtro | Estrae |
+|---|---|
+| `MSY_*` | tutto il progetto MSYS |
+| `MSY_TB30_*` | tutto il microprogetto TB30 |
+| `*_T01*` | tutto ciò che è collegato alla tabella 1, di qualunque progetto |
+| `*_T01SEL*` | tutte le select della tabella 1 |
+| `MSY_*_T01FRM_M*` | le form master della tabella 1 di MSYS |
+
+Regole aggiuntive:
+- Il nome completo non supera **64 caratteri** (limite di Access). Il significato lungo va nella Description.
+- Ogni oggetto deve avere una Description: nome esteso e attività.
+- Il master plan del microprogetto si genera da uno script che legge i database: non si scrive a mano.
+- Gli oggetti già esistenti si rinominano solo quando vengono toccati, con una tabella di corrispondenza, per non rompere riferimenti e catalogo `Msys_TB99_LINK`.
+
+### 2.4 Tabelle
+
+- Nome: `Msys_<MICRO>_Tbl<NN>_<NOME>`.
+- Numerazione progressiva dentro il microprogetto.
+- Tabelle di supporto per un flusso di lavoro hanno nomi espliciti (`MASTER`, `OBJECT_MAPP`, `TMP`).
+- Il numero di tabella (`T<NN>`) negli altri oggetti si riferisce a questa `Tbl<NN>`.
+
+### 2.5 Flusso di lavoro
+
+```
+DFxx (valori di definizione)
+   │  alimentano i campi
+   ▼
+TBxx (archivi di dati)        ← tabelle Tbl, con codice progressivo univoco
+   │  collegate tramite
+   ▼
+Msys_TB99_LINK (catalogo)
+   │
+   ▼
+Oggetti di servizio: T01SEL, T01FRM, T01RPT, T01MDL, T01CLS
+   │  nome completo: PROGETTO_MICRO_T<NN>TIPO_RUOLO<NN>_NOME
+   ▼
+Codice puro in OBJECT\  ──►  hash di confronto in 05_HASH  ──►  GitHub
+```
+
+## 3. Codice in testo e hash
+
+- Ogni microprogetto conserva in `OBJECT\` (e sottocartelle) solo il codice in testo: `.cls`, `.bas`, `.frm`, `.md`, `.bat`, `.ps1`.
+- Restano fuori dal versionamento e dall'hash: `.mdb`, `LOGS\`, `BACKUP_*`, `.ldb`.
+- Ogni microprogetto ha il suo **progetto Sublime Text** nella radice della cartella (`Project_<CARTELLA>.sublime-project`), per i readme e i file `.md` locali. Non è codice: sta fuori da `OBJECT\`.
+- L'hash (`05_HASH`) è calcolato solo sui file di `OBJECT\`. Il risultato è un **manifest** (un hash per file) più un hash totale.
+- I fine riga vanno normalizzati (CRLF o LF uguale) prima del calcolo.
+- La cartella `05_HASH` non entra nel calcolo di se stessa.
+
+## 4. Navigatore e salvataggi
 
 - Il navigatore `MSYS_GESTIONE_ATTIVITA.bat` sta fuori da MSYS (in `PROGETTI_MDB` o in una cartella di prova). Dentro MSYS la voce `Z` si blocca.
 - `Z` ricostruisce sempre `C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS`. Prima l'utente rinomina a mano la MSYS originale in `MSYS2` e crea una MSYS vuota. `Z` non rinomina nulla.
 - Non si cancella mai. I salvataggi aggiungono archivi con progressivo; la vecchia cartella si manda nel cestino solo a mano.
 - Access chiuso prima di collaudo e salvataggi.
+- Il navigatore è descritto in dettaglio in [MSYS_06](MSYS_06_OPERAZIONI_COLLETTIVE.md) e nella sezione 00b del master plan.
 
-## 4. Master plan e file generati
+## 5. Master plan e file generati
 
 - Dopo ogni modifica al master plan si rigenerano le pagine con `STRUMENTI\genera_master_plan.py`. `.md` e `.html` restano allineati.
-- Non si modificano a mano i file generati: `MSYS_0*.html`, `MSYS_01_INVENTARIO.md`, `MSYS_03_COLLAUDO.md`, `MSYS_09_GITHUB.md`.
+- L'indice finale di questa pagina (sezione 11: sommario gerarchico e indice alfabetico) si rigenera con `STRUMENTI\GENERA_INDICE_REGOLE.ps1` dopo ogni modifica di `CLAUDE.md`, poi con `genera_master_plan.py`. Non si ripete nel master plan: il master plan rinvia a questa pagina.
+- Non si modificano a mano i file generati: `MSYS_0*.html`, `MSYS_01_INVENTARIO.md`, `MSYS_03_COLLAUDO.md`, `MSYS_09_GITHUB.md`, `MSYS_MENU.js`.
+- Il master plan **non contiene regole**: se una regola cambia, si cambia qui, e il master plan la mostra come pagina.
 
-## 5. Git
+## 6. Git
 
 - Nessun commit e nessun push senza richiesta esplicita dell'utente.
 - Prima di ogni modifica si controlla lo stato (`git status`) e si dice all'utente cosa cambia.
+
+## 7. Allineamento dopo ogni modifica
+
+Ogni modifica ed ogni aggiornamento deve allineare, nell'ordine:
+1. **GitHub**: allineati i livelli che hanno un repository: 00 (`MSys_DEF_MSYS_PROJECT`), 02 (`02_MODELLO_DF`), 03 (`03_ARCHIVI_TB`), 04 (`04_TREEVIEW`), 05 (`05_HASH`), 08 (`08_BAT`), e i file liberi della radice MSYS (repository `MSYS_RADICE`). I commit locali sono committati e, su richiesta, pubblicati.
+   - **Tutti i microprogetti** sono salvati su GitHub, **compresi i file liberi** nella cartella del microprogetto (readme, `.md`, `.bat`, `.ps1`, progetti Sublime), escluse le sottocartelle di salvataggio `AA_SALVATAGGI`, `AA_BACKUP_GITHUB` e `BACKUP_*`, che restano solo in locale.
+   - **Il livello 06 (`06_SALVATAGGI`) non va mai su GitHub**: resta solo in locale, come archivio di recupero.
+   - Il livello 01 (`01_FORM_MASTER`) non ha ancora un repository: finché non viene creato, non c'è nulla da pubblicare per quel livello.
+2. **Salvataggi**: `S` (salvataggi collettivi) con Access chiuso, dopo che il codice è committato.
+3. **Master plan**: si rigenerano il master plan generale e i micro master plan con `STRUMENTI\genera_master_plan.py` (e `richiami_msys.py` / `menu_msys.py` se cambiano i richiami o il menu).
+4. **Hash (`05_HASH`)**: si rigenerano i manifest del codice puro con `05_HASH\GENERA_MANIFEST_HASH.ps1` (`HASH_GIACOMO_CASA` e `HASH_GIACOMO_UFFICIO`) e si rifà il confronto con `05_HASH\CONFRONTA_HASH.ps1` (`CONFRONTO_CASA.html`). Il manifest deve riflettere il codice committato, non quello prima della modifica.
+
+Dopo i quattro passi `git status` deve essere pulito, oppure l'utente deve sapere perché non lo è.
+
+## 8. Regole generali R1–R9
+
+Queste regole valgono per tutti i microprogetti. Prima di ogni modifica a un microprogetto si controlla questa sezione (lista di controllo in fondo).
+
+### R1 Responsabilita' e proprietario
+
+- Ogni microprogetto ha **una sola responsabilita'** (TB12 = classi di base, TB30 = trasferimento oggetti, TB99 = collegamenti, ...).
+- Ogni oggetto ha **un solo proprietario**: si crea e si corregge solo nel microprogetto che lo possiede.
+  Le copie negli altri microprogetti **non si modificano mai a mano**: si corregge nel proprietario e si ritrasferisce.
+- Si crea un nuovo microprogetto quando un pezzo serve a piu' clienti o ha una vita propria; ogni divisione in piu'
+  aggiunge collegamenti e versioni da tenere allineati.
+
+### R2 Dipendenze in una sola direzione
+
+- Un microprogetto usa quelli "sotto" di lui (base comune TB12, definizioni DF) e mai il contrario.
+- Nessun giro circolare (A usa B e B usa A).
+- Un cliente **non apre** il database di un altro microprogetto per usarne il codice: ne riceve una copia (R3).
+  Il riferimento VBA a un altro .mdb come libreria e' escluso: se quel file manca o si sposta, il cliente non compila piu'
+  e il percorso cambia tra casa e ufficio.
+
+### R3 Dati collegati, codice trasferito
+
+- I **dati** si collegano (tabelle collegate, catalogo in TB99).
+- Il **codice** (classi, moduli, form) si trasferisce con **TB30** dal proprietario ai clienti, sempre dopo una copia
+  di sicurezza della destinazione.
+- Verso i **macroprogetti clienti** (lavori pubblici, condominio, ...) si trasferiscono **solo le classi** `MSys_TB12_Cls*`
+  (vedi R4 e "MSYS lavora da solo"). Form, query, moduli e tabelle di MSYS non escono da MSYS.
+- Tra i **microprogetti di MSYS** si possono trasferire anche form e moduli (es. la form GESTIONI di TB12), sempre dal
+  proprietario.
+
+### R4 Classi della base comune (TB12)
+
+1. `MSys_TB12_Cls01_LOG` non dipende da niente; le altre classi dipendono **solo** da `Cls01_LOG`.
+2. Tutti i log passano da `Cls01_LOG` e finiscono in `<cartella del database in cui gira la classe>\Logs\`.
+3. Le classi non bloccano il programma: restituiscono `True`/`False` e il motivo in `UltimoErrore`; i messaggi a video
+   solo tramite la proprieta' `MostraAvvisi`.
+4. I metodi di controllo ricevono il **punto di chiamata** (es. `"TB01_FrmElencoAtti.cmdAggiorna_Click #03.02#"`), che va nel log.
+5. Solo percorsi relativi al database in cui girano (`CurrentProject.Path`), mai percorsi di altri progetti scritti nel codice.
+6. Ogni classe ha la costante `VERSIONE`; TB30 la usa per trovare i clienti con classi vecchie.
+7. Le classi lavorano sul database in cui girano: in TB12 sui file di TB12, nel cliente sui file del cliente.
+
+### R5 Controllo prima dell'uso
+
+Prima di usare un oggetto che potrebbe mancare (form di un altro microprogetto, query collegata, form MASTER non aperta)
+il codice lo controlla con `MSys_TB12_cls05_GestioneOggettiAccess`: se manca o non e' pronto compare un avviso,
+l'operazione si annulla e il log registra il punto di chiamata. Niente errori VBA davanti all'utente.
+
+### R6 Documentazione di ogni microprogetto
+
+**Principio: vista dall'alto e dettaglio, navigazione integrata, una spiegazione in un solo posto**
+
+| | Master plan generale (livello 0) | Micro master plan (livello 1 e 2) |
+|---|---|---|
+| Contiene | la **vista dall'alto**: regole per tutti (questa pagina), livelli, mappa, workflow, collegamenti, decisioni, aggiornamenti | il **dettaglio** del microprogetto: oggetti, tabelle, form, classi, test, stato, decisioni proprie |
+| Struttura visibile | la **macro struttura**: tutte le cartelle di MSYS ([MSYS_05](MSYS_05_STRUTTURA_E_COLLEGAMENTI.md)) | la **micro struttura**: le cartelle e i database del microprogetto |
+| Non contiene | il dettaglio interno di un microprogetto (una riga + link) | la spiegazione delle regole generali (solo il richiamo con il link) |
+| Navigazione | dall'alto in basso | dal basso in alto, e verso gli altri microprogetti |
+
+- **Menu ad albero unico** a sinistra in **tutte** le pagine (pulsante "☰ MSYS"): livello 0 (master plan generale, regole,
+  macro struttura, collaudo...), livello 1 (applicazione MASTER), livello 2 (ogni microprogetto con le sue sezioni e
+  la sua **Struttura della cartella**). E' un solo file, `MASTER_PLAN\MSYS_MENU.js`, generato da `STRUMENTI\menu_msys.py`
+  leggendo la mappa #04 e i titoli delle pagine: non si scrive a mano e non si ripete nelle pagine.
+- **Ogni spiegazione sta in un solo posto**; altrove c'e' solo un link con una riga che dice di cosa si tratta. Se serve
+  a piu' microprogetti sale nel generale; se serve a uno solo scende nel suo master plan.
+- **Ogni master plan rende visibile la sua struttura**: il generale la macro struttura, ogni microprogetto la propria
+  micro struttura (nel menu). La regola vale per tutti i microprogetti, anche per quelli nuovi.
+- Ogni microprogetto ha `MASTER_PLAN\<COD>_00_MASTER_PLAN.md` (sorgente) e il suo `.html`, generato dal `.md`.
+- Gli screenshot stanno in `MASTER_PLAN\IMMAGINI\`.
+- Il master plan del microprogetto si apre dalla sua form principale con il pulsante **MASTER PLAN**
+  (in TB12: `Msys_TB12_FILES_FrmM01_GESTIONI`), che mostra una descrizione al passaggio del mouse.
+- Il master plan del microprogetto comincia con il **blocco dei richiami** alle regole generali: link a questo master
+  plan, alla struttura delle cartelle, agli aggiornamenti e i **promemoria** delle regole da tenere a mente (es. R8), ognuno
+  con una riga che dice cosa fa e il link alla spiegazione completa qui. Il blocco e' uguale per tutti e lo scrive
+  `STRUMENTI\richiami_msys.py` (anche nelle schede dei microprogetti senza master plan): **la spiegazione sta solo qui**.
+
+### R7 Nomi, 64 bit, salvataggi
+
+Valgono le sezioni 1 e 2 (nomi e 64 bit) e la sezione 4 (salvataggi). Un microprogetto si lavora in **un solo file** portato tra casa e ufficio
+con GitHub: niente copie parallele (es. `_UFFICIO`) da riallineare a mano.
+
+**Casa = sviluppo, ufficio = uso**. Il PC dell'ufficio ha 4 GB di memoria (2 GB occupati da Windows 11):
+Access li' e' troppo lento per sviluppare.
+
+| | Casa | Ufficio |
+| --- | --- | --- |
+| Modifiche a oggetti, codice, master plan | **si', solo qui** | no |
+| GitHub | commit e push | solo pull (GitHub prevale sulla copia locale) |
+| Uso dei progetti (lavori pubblici, condominio, ...) | si' | si' |
+
+Conseguenze:
+- In ufficio non si fa commit: aprire un .mdb lo modifica comunque (Access riscrive il file), quindi il pull deve poter
+  sovrascrivere la copia locale.
+- MSYS deve essere **leggero**: database compattati, niente lavori pesanti all'avvio, front-end piccoli. Il collaudo (#13) e
+  le dimensioni dell'inventario servono anche a questo.
+
+### R8 Servizi tra microprogetti
+
+**In breve**: un microprogetto che vuole usare la form o la funzione di un altro **non la copia**: **apre l'altro
+microprogetto come programma separato** e gli passa un parametro (di solito il percorso del proprio database).
+Il servizio resta in un solo posto, nel suo proprietario (R1), e tutti lo usano.
+
+**Esempio**: mi trovo in **DF13** e voglio vedere tabelle, query, form, moduli e collegamenti di DF13 con la form di navigazione di
+**TB99** (`Msys_TB99_LINK_FrmM02_GE_LINK`), senza importare in DF13 nessun oggetto di TB99.
+
+```
+  CLIENTE  (es. DF13)                                PROPRIETARIO DEL SERVIZIO  (es. TB99)
+  pulsante "NAVIGA"                                  MSys_TB99_LINK.mdb
+     |  apre un secondo Access con                       |  all'avvio legge il parametro: Command()
+     |  msaccess.exe <TB99.mdb> /cmd <DF13.mdb>  ------> |  apre DF13 in SOLA LETTURA (DAO)
+     |                                                   |  mostra la form di navigazione su DF13
+  DF13 resta com'e': nessun oggetto copiato             chiudendo TB99 si torna a DF13
+```
+
+**Codice nel cliente** (poche righe, oppure il metodo `ApriServizio` di una classe TB12 quando ci sara'):
+
+```vba
+Private Sub cmdNaviga_Click()
+    Dim tb99 As String
+    tb99 = CurrentProject.Path & "\..\..\MSys_TB99_LINK\MDB\MSys_TB99_LINK.mdb"   ' percorso RELATIVO (casa e ufficio)
+    If Len(Dir$(tb99)) = 0 Then MsgBox "Servizio TB99 non trovato: " & tb99, vbExclamation: Exit Sub   ' R5
+    Shell """" & SysCmd(acSysCmdAccessDir) & "MSACCESS.EXE"" """ & tb99 & """ /cmd """ & CurrentProject.FullName & """", vbNormalFocus
+End Sub
+```
+
+**Nel proprietario**: all'avvio legge `Command()`; se contiene il percorso di un database, apre la form del servizio
+su quel database, **solo in lettura**; se e' vuoto si comporta come sempre.
+
+**Regole**
+
+1. **Niente copie**: form, query e moduli del servizio restano solo nel proprietario. Migliorando il servizio, tutti i
+   clienti hanno subito la versione nuova.
+2. **Niente riferimenti VBA** a un altro database (R2): se il proprietario manca, il cliente compila e funziona lo stesso;
+   il pulsante lo segnala con un messaggio (R5).
+3. **Percorso relativo** dalla cartella del cliente (`..\..\<microprogetto>\MDB\...`): uguale a casa e in ufficio.
+4. **Sola lettura**: il servizio legge il database del cliente ma non lo modifica. Per modificare si va nel proprietario.
+5. **Un parametro solo**, semplice: il percorso del database del cliente (eventualmente `percorso|opzione`).
+6. **Memoria**: sono due Access aperti insieme (in ufficio circa 150-250 MB in piu'): chiudere il servizio quando si e' finito.
+7. Ogni servizio offerto e' nel **catalogo dei servizi** (sezione 01d del master plan generale) e descritto nel master plan del proprietario.
+
+**Perche' non le alternative**: il riferimento VBA a un altro .mdb come libreria blocca la compilazione del cliente se il
+file manca o si sposta (R2); una classe copiata nel cliente non puo' portarsi dietro una form, quindi si finirebbe per
+copiare anche la form (R1).
+
+### R9 Operazioni collettive
+
+Le operazioni che lavorano su piu' microprogetti insieme (pull, push, manifest, master plan, salvataggi) stanno in **un solo menu**,
+`MSYS_GESTIONE_ATTIVITA.bat`, e sono descritte in [MSYS_06](MSYS_06_OPERAZIONI_COLLETTIVE.md): cosa fa ogni voce, dove scrive, cosa richiede.
+
+- Un nuovo bat collettivo si aggiunge a MSYS_06 e al menu **nello stesso momento**; senza descrizione non si usa.
+- Nessuna operazione collettiva forza git, sovrascrive o cancella archivi: pull solo `--ff-only`, push solo con `SI`, salvataggi solo aggiuntivi.
+- All'ufficio solo lettura e pull (R7): niente push e niente salvataggi di sviluppo.
+
+**Why:** a fine 2026 le operazioni collettive erano sparse tra radice MSYS e `STRUMENTI\` e non si sapeva cosa facessero senza leggere lo script.
+
+### Lista di controllo prima di modificare un microprogetto
+
+1. La modifica rispetta R1-R9? Se no: prima si decide qui l'eccezione o la nuova regola.
+2. Chi usa gli oggetti che cambio? (inventario, catalogo TB99, clienti di TB12)
+3. Copia di sicurezza del database (`MDB\BACKUP_CLAUDE_*`).
+4. Modifica, poi compilazione e test.
+5. Aggiorno il master plan del microprogetto e, se cambia una regola o lo stato, questo file e il master plan generale (#10, #11, #12).
+
+## 9. Esempi di costruzione (microprogetto MSys_DF14)
+
+`MSys_DF14` applica già parte di queste regole:
+- tabella `Msys_DF14_Tbl01_DLL`;
+- form `Msys_DF14_Frm01_S01_ELENCO_DLL` e `Msys_DF14_Frm01_M01_GESTIONE_DLL`.
+
+Da adeguare allo schema della sezione 2 quando si rinomina il progetto: `MSY_DF14_T01FRM_S01_ELENCO` e così via.
+
+Tre esempi collegati in catena: **query di servizio -> form con sottoform -> report**. Regole valide per tutti gli esempi:
+- ogni oggetto ha la **Description** (nome esteso e attività), senza la quale non è accettato;
+- il nome completo sta sotto i 64 caratteri;
+- non si copia una form o una query in un altro microprogetto: si usa il servizio o si collegano i dati (R1, R3, R8);
+- dopo la modifica: compilazione, poi `MSYS_GESTIONE_ATTIVITA.bat` (M, poi M: rigenera microprogetti) per aggiornare la tabella degli oggetti.
+
+### 9.1 Esempio 1 - Query di selezione di servizio
+
+Serve alle form e ai report per avere l'elenco delle librerie, senza ripetere il SQL in ogni oggetto.
+
+| Passo | Cosa fare |
+|---|---|
+| 1 | Crea una query nel database del microprogetto con origine la tabella `Msys_DF14_Tbl01_DLL`. Oggi DF14 ha un solo file (`MSys_DF14.mdb`); quando si separa il front-end, la query va nel `GE_MSys_DF14.mdb` |
+| 2 | Nome: `MSY_DF14_T01SEL_G01_DLL_ELENCO` (tipo `SEL`, ruolo `G`, progressivo `01`) |
+| 3 | SQL, solo lettura: `SELECT * FROM Msys_DF14_Tbl01_DLL ORDER BY <campo nome>;` (il nome del campo si prende dalla struttura della tabella: va verificato nel database) |
+| 4 | Description: `Elenco delle librerie DLL registrate, in ordine di nome. Origine dati delle form e dei report di DF14.` |
+| 5 | Controllo: aprila, deve mostrare le righe della tabella, senza errori |
+
+Una query di sola selezione non modifica i dati: per aggiornare, inserire o cancellare servono query separate con il tipo `UPD`, `INS` o `DEL`.
+
+### 9.2 Esempio 2 - Form master con sottoform
+
+Mostra le librerie in una form master (la gestione) e un elenco nella sottoform.
+
+| Passo | Cosa fare |
+|---|---|
+| 1 | Sottoform: origine = query `MSY_DF14_T01SEL_G01_DLL_ELENCO`; nome `MSY_DF14_T01FRM_S01_ELENCO_DLL` (ruolo `S`); Description: `Elenco delle librerie DLL, figlio della gestione.` |
+| 2 | Master: origine = tabella `Msys_DF14_Tbl01_DLL`; nome `MSY_DF14_T01FRM_M01_GESTIONE_DLL` (ruolo `M`); Description: `Gestione delle librerie DLL di DF14: scelta, modifica, nuova libreria.` |
+| 3 | Collega master e sottoform sul campo chiave (proprietà Collega campi master / Collega campi figlio) |
+| 4 | Nella sottoform si lavora solo sulla vista: le modifiche ai dati passano dalla tabella o dalle query `UPD`/`INS` |
+| 5 | Controllo: sfoglia le librerie dal master, la sottoform deve seguire la riga selezionata |
+
+Oggi in DF14 esistono `Msys_DF14_Frm01_M01_GESTIONE_DLL` e `Msys_DF14_Frm01_S01_ELENCO_DLL`: sono le stesse due form, con il nome vecchio.
+
+### 9.3 Esempio 3 - Report con sotto-report
+
+Stampa l'elenco delle librerie con il dettaglio delle righe.
+
+| Passo | Cosa fare |
+|---|---|
+| 1 | Report master: origine = query `MSY_DF14_T01SEL_G01_DLL_ELENCO` (si riusa il servizio, non si copia il SQL); nome `MSY_DF14_T01RPT_M01_STAMPA_DLL` (ruolo `M`); Description: `Stampa dell'elenco delle librerie DLL di DF14.` |
+| 2 | Sotto-report: origine = una query di selezione dedicata, da creare, per esempio `MSY_DF14_T01SEL_G02_DLL_RIGHE`; nome `MSY_DF14_T01RPT_S01_RIGHE_DLL` (ruolo `S`); Description: `Righe di dettaglio di ogni libreria, figlio della stampa.` |
+| 3 | Collega i due report sul campo chiave, come per le form |
+| 4 | Controllo: anteprima di stampa con due o tre librerie, verificando che il dettaglio sia sotto ciascuna |
+
+Se la stampa serve anche ad altri microprogetti, non si copia il report: si decide nel proprietario (R1) e si usa il servizio (R8).
+
+## 10. Salvataggi di `.git` e `.gitignore`
+
+Oltre a GitHub, i metadati dei repository (la cartella `.git`, il `.gitignore`, il `.gitattributes`) si salvano **anche in locale**, così che un repository si possa ricostruire senza dipendere da GitHub.
+
+- **Cartella madre MSYS**: il navigatore (`S` salvataggi) salva su `C:` nella cartella `06_SALVATAGGI` una copia di `.git` e `.gitignore` di **ogni** repository di MSYS (radice, `00`, `02`, `03`, `04`, `05`, `08`), con data e progressivo, senza sovrascrivere.
+- **Ogni microprogetto**: i salvataggi locali stanno in `AA_SALVATAGGI` dentro la cartella del microprogetto. Lì il salvataggio copia `.git` e `.gitignore` del microprogetto. `AA_SALVATAGGI` non va mai su GitHub.
+- Il `.git` non si cancella e non si sovrascrive: ogni salvataggio è una copia nuova con data.
+- Il salvataggio dei metadati non sostituisce quello di GitHub: si fanno entrambi (il punto 1 della sezione 7 resta valido).
+
+**Stato di attuazione**: queste regole sono scritte qui; il navigatore e gli script di salvataggio non le fanno ancora tutte. Finché non lo fanno, va dichiarato all'utente.
+
+## 11. Indice delle regole (generato)
+
+Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDICE_REGOLE.ps1`: non modificare a mano. Dopo ogni modifica di questo file si rigenera con lo script, poi con `genera_master_plan.py`.
+
+**Sommario gerarchico**
+
+- **[0. Indice e parole chiave](#0-indice-e-parole-chiave)**
+- **[1. Solo a 64 bit](#1-solo-a-64-bit)**
+- **[2. Nomi, codici e struttura](#2-nomi-codici-e-struttura)**
+    - [2.1 Regole d'oro](#2-1-regole-d-oro)
+    - [2.2 Progetto e microprogetto](#2-2-progetto-e-microprogetto)
+    - [2.3 Schema del nome](#2-3-schema-del-nome)
+    - [2.4 Tabelle](#2-4-tabelle)
+    - [2.5 Flusso di lavoro](#2-5-flusso-di-lavoro)
+- **[3. Codice in testo e hash](#3-codice-in-testo-e-hash)**
+- **[4. Navigatore e salvataggi](#4-navigatore-e-salvataggi)**
+- **[5. Master plan e file generati](#5-master-plan-e-file-generati)**
+- **[6. Git](#6-git)**
+- **[7. Allineamento dopo ogni modifica](#7-allineamento-dopo-ogni-modifica)**
+- **[8. Regole generali R1–R9](#8-regole-generali-r1-r9)**
+    - [R1 Responsabilita' e proprietario](#r1-responsabilita-e-proprietario)
+    - [R2 Dipendenze in una sola direzione](#r2-dipendenze-in-una-sola-direzione)
+    - [R3 Dati collegati, codice trasferito](#r3-dati-collegati-codice-trasferito)
+    - [R4 Classi della base comune (TB12)](#r4-classi-della-base-comune-tb12)
+    - [R5 Controllo prima dell'uso](#r5-controllo-prima-dell-uso)
+    - [R6 Documentazione di ogni microprogetto](#r6-documentazione-di-ogni-microprogetto)
+    - [R7 Nomi, 64 bit, salvataggi](#r7-nomi-64-bit-salvataggi)
+    - [R8 Servizi tra microprogetti](#r8-servizi-tra-microprogetti)
+    - [R9 Operazioni collettive](#r9-operazioni-collettive)
+    - [Lista di controllo prima di modificare un microprogetto](#lista-di-controllo-prima-di-modificare-un-microprogetto)
+- **[9. Esempi di costruzione (microprogetto MSys_DF14)](#9-esempi-di-costruzione-microprogetto-msys-df14)**
+    - [9.1 Esempio 1 - Query di selezione di servizio](#9-1-esempio-1-query-di-selezione-di-servizio)
+    - [9.2 Esempio 2 - Form master con sottoform](#9-2-esempio-2-form-master-con-sottoform)
+    - [9.3 Esempio 3 - Report con sotto-report](#9-3-esempio-3-report-con-sotto-report)
+- **[10. Salvataggi di .git e .gitignore](#10-salvataggi-di-git-e-gitignore)**
+
+**Indice alfabetico**
+
+**0-9**
+- [.git](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
+- [32 bit](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
+- [64 bit](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
+- [64 caratteri](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+
+**A**
+- [AA_SALVATAGGI](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
+- [Access chiuso](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [allinea](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
+- [Allineamento dopo ogni modifica](#7-allineamento-dopo-ogni-modifica) - sezione
+
+**C**
+- [cestino](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [Codice in testo e hash](#3-codice-in-testo-e-hash) - sezione
+- [codici](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [collaudo](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
+- [commit](#6-git) - parola chiave, sezione: Git
+
+**D**
+- [Description](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [DF](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [DF14](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
+- [dipendenze](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+
+**E**
+- [Esempi di costruzione (microprogetto MSys_DF14)](#9-esempi-di-costruzione-microprogetto-msys-df14) - sezione
+- [esempio](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
+- [Esempio 1 - Query di selezione di servizio](#9-1-esempio-1-query-di-selezione-di-servizio) - paragrafo
+- [Esempio 2 - Form master con sottoform](#9-2-esempio-2-form-master-con-sottoform) - paragrafo
+- [Esempio 3 - Report con sotto-report](#9-3-esempio-3-report-con-sotto-report) - paragrafo
+
+**F**
+- [filtri](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [fine riga](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
+- [Flusso di lavoro](#2-5-flusso-di-lavoro) - paragrafo
+- [form](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
+
+**G**
+- [genera_master_plan](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
+- [generati](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
+- [git](#6-git) - parola chiave, sezione: Git
+- [GitHub](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
+- [gitignore](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
+
+**H**
+- [hash](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
+- [hash](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
+- [html](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
+
+**I**
+- [Indice e parole chiave](#0-indice-e-parole-chiave) - sezione
+
+**L**
+- [Lista di controllo prima di modificare un microprogetto](#lista-di-controllo-prima-di-modificare-un-microprogetto) - paragrafo
+- [livelli](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
+- [LongPtr](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
+
+**M**
+- [manifest](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
+- [master plan](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
+- [master plan](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
+- [Master plan e file generati](#5-master-plan-e-file-generati) - sezione
+- [mdb](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
+- [menu](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
+- [metadati](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
+- [MSYS2](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+
+**N**
+- [navigatore](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [Navigatore e salvataggi](#4-navigatore-e-salvataggi) - sezione
+- [nomi](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [Nomi, codici e struttura](#2-nomi-codici-e-struttura) - sezione
+
+**O**
+- [OBJECT](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
+- [operazioni collettive](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+
+**P**
+- [Progetto e microprogetto](#2-2-progetto-e-microprogetto) - paragrafo
+- [proprietario](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [PtrSafe](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
+- [pull](#6-git) - parola chiave, sezione: Git
+- [push](#6-git) - parola chiave, sezione: Git
+
+**Q**
+- [query](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
+
+**R**
+- [R1](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [R1 Responsabilita' e proprietario](#r1-responsabilita-e-proprietario) - paragrafo
+- [R2](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [R2 Dipendenze in una sola direzione](#r2-dipendenze-in-una-sola-direzione) - paragrafo
+- [R3](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [R3 Dati collegati, codice trasferito](#r3-dati-collegati-codice-trasferito) - paragrafo
+- [R4](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [R4 Classi della base comune (TB12)](#r4-classi-della-base-comune-tb12) - paragrafo
+- [R5](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [R5 Controllo prima dell'uso](#r5-controllo-prima-dell-uso) - paragrafo
+- [R6](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [R6 Documentazione di ogni microprogetto](#r6-documentazione-di-ogni-microprogetto) - paragrafo
+- [R7](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [R7 Nomi, 64 bit, salvataggi](#r7-nomi-64-bit-salvataggi) - paragrafo
+- [R8](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [R8 Servizi tra microprogetti](#r8-servizi-tra-microprogetti) - paragrafo
+- [R9](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [R9 Operazioni collettive](#r9-operazioni-collettive) - paragrafo
+- [Regole d'oro](#2-1-regole-d-oro) - paragrafo
+- [Regole generali R1–R9](#8-regole-generali-r1-r9) - sezione
+- [report](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
+
+**S**
+- [S](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [salvataggi](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [salvataggi](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
+- [Salvataggi di .git e .gitignore](#10-salvataggi-di-git-e-gitignore) - sezione
+- [schema](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [Schema del nome](#2-3-schema-del-nome) - paragrafo
+- [servizi](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [SI](#6-git) - parola chiave, sezione: Git
+- [Solo a 64 bit](#1-solo-a-64-bit) - sezione
+- [sottoform](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
+- [sublime](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
+
+**T**
+- [Tabelle](#2-4-tabelle) - paragrafo
+- [tabelle](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [TB](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [Tbl](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [testo](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
+
+**U**
+- [UT](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+
+**V**
+- [VBA7](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
+
+**W**
+- [Win64](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
+
+**Z**
+- [Z](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
