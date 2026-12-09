@@ -19,6 +19,7 @@ Per trovare subito una regola: scrivi una delle parole della colonna **Parole ch
 | Regole generali R1-R9 | R1, R2, R3, R4, R5, R6, R7, R8, R9, proprietario, dipendenze, servizi, operazioni collettive | [8](#8-regole-generali-r1-r9) |
 | Esempi di costruzione | esempio, DF14, query, form, sottoform, report | [9](#9-esempi-di-costruzione-microprogetto-msys-df14) |
 | Salvataggi di .git e .gitignore | .git, gitignore, metadati, AA_SALVATAGGI | [10](#10-salvataggi-di-git-e-gitignore) |
+| Indice finale | indice, alfabetico, sommario, sommario gerarchico | [11](#11-indice-delle-regole-generato) |
 
 ## 1. Solo a 64 bit
 
@@ -168,7 +169,7 @@ Codice puro in OBJECT\  ──►  hash di confronto in 05_HASH  ──►  GitH
 ## 5. Master plan e file generati
 
 - Dopo ogni modifica al master plan si rigenerano le pagine con `STRUMENTI\genera_master_plan.py`. `.md` e `.html` restano allineati.
-- L'indice finale di questa pagina (sezione 11: sommario gerarchico e indice alfabetico) si rigenera con `STRUMENTI\GENERA_INDICE_REGOLE.ps1` dopo ogni modifica di `CLAUDE.md`, poi con `genera_master_plan.py`. Non si ripete nel master plan: il master plan rinvia a questa pagina.
+- L'indice finale di questa pagina (sezione 11: sommario gerarchico e indice alfabetico) si rigenera con `STRUMENTI\GENERA_INDICE_REGOLE.ps1` dopo ogni modifica di `CLAUDE.md`, poi con `genera_master_plan.py`. Il master plan generale lo ripete come ultima pagina (`MSYS_00_INDICE_ALFABETICO`), copiandolo da questa sezione: la fonte resta questa.
 - Non si modificano a mano i file generati: `MSYS_0*.html`, `MSYS_01_INVENTARIO.md`, `MSYS_03_COLLAUDO.md`, `MSYS_09_GITHUB.md`, `MSYS_MENU.js`.
 - Il master plan **non contiene regole**: se una regola cambia, si cambia qui, e il master plan la mostra come pagina.
 
@@ -183,6 +184,9 @@ Ogni modifica ed ogni aggiornamento deve allineare, nell'ordine:
 1. **GitHub**: allineati i livelli che hanno un repository: 00 (`MSys_DEF_MSYS_PROJECT`), 02 (`02_MODELLO_DF`), 03 (`03_ARCHIVI_TB`), 04 (`04_TREEVIEW`), 05 (`05_HASH`), 08 (`08_BAT`), e i file liberi della radice MSYS (repository `MSYS_RADICE`). I commit locali sono committati e, su richiesta, pubblicati.
    - **Tutti i microprogetti** sono salvati su GitHub, **compresi i file liberi** nella cartella del microprogetto (readme, `.md`, `.bat`, `.ps1`, progetti Sublime), escluse le sottocartelle di salvataggio `AA_SALVATAGGI`, `AA_BACKUP_GITHUB` e `BACKUP_*`, che restano solo in locale.
    - **Il livello 06 (`06_SALVATAGGI`) non va mai su GitHub**: resta solo in locale, come archivio di recupero.
+   - **Cartelle locali di ogni microprogetto**: `AA_SALVATAGGI`, `AA_BACKUP_GITHUB` e `BACKUP_*` vanno nel `.gitignore` di **tutti** i microprogetti (DFxx, TBxx, UTxx, DEF e progetti cliente), e restano solo in locale. Un microprogetto nuovo parte con queste righe nel `.gitignore`.
+   - **File dei repository**: su GitHub vanno i file di progetto e il `.gitignore` e il `.gitattributes`, che sono file tracciati. La cartella `.git` non si carica come file: è il repository stesso, e il suo contenuto arriva su GitHub con i commit.
+   - **`git status`**: prima di ogni allineamento e di ogni salvataggio si controlla `git status` di ogni repository. Pulito oppure con modifiche: l'esito va scritto nel log del salvataggio, e le modifiche non committate si dichiarano all'utente.
    - Il livello 01 (`01_FORM_MASTER`) non ha ancora un repository: finché non viene creato, non c'è nulla da pubblicare per quel livello.
 2. **Salvataggi**: `S` (salvataggi collettivi) con Access chiuso, dopo che il codice è committato.
 3. **Master plan**: si rigenerano il master plan generale e i micro master plan con `STRUMENTI\genera_master_plan.py` (e `richiami_msys.py` / `menu_msys.py` se cambiano i richiami o il menu).
@@ -415,6 +419,7 @@ Oltre a GitHub, i metadati dei repository (la cartella `.git`, il `.gitignore`, 
 - **Ogni microprogetto**: i salvataggi locali stanno in `AA_SALVATAGGI` dentro la cartella del microprogetto. Lì il salvataggio copia `.git` e `.gitignore` del microprogetto. `AA_SALVATAGGI` non va mai su GitHub.
 - Il `.git` non si cancella e non si sovrascrive: ogni salvataggio è una copia nuova con data.
 - Il salvataggio dei metadati non sostituisce quello di GitHub: si fanno entrambi (il punto 1 della sezione 7 resta valido).
+- In locale si salvano: la cartella `.git` e il `.gitignore` di ogni repository, più l'esito di `git status` di ogni repository nel log del salvataggio. Su GitHub vanno solo i file del repository, incluso il `.gitignore`: la cartella `.git` non si carica come file.
 
 **Stato di attuazione**: queste regole sono scritte qui; il navigatore e gli script di salvataggio non le fanno ancora tutte. Finché non lo fanno, va dichiarato all'utente.
 
@@ -465,6 +470,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 **A**
 - [AA_SALVATAGGI](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
 - [Access chiuso](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [alfabetico](#11-indice-delle-regole-generato) - parola chiave, sezione: Indice finale
 - [allinea](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
 - [Allineamento dopo ogni modifica](#7-allineamento-dopo-ogni-modifica) - sezione
 
@@ -507,6 +513,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [html](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
 
 **I**
+- [indice](#11-indice-delle-regole-generato) - parola chiave, sezione: Indice finale
 - [Indice e parole chiave](#0-indice-e-parole-chiave) - sezione
 
 **L**
@@ -577,6 +584,8 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [servizi](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
 - [SI](#6-git) - parola chiave, sezione: Git
 - [Solo a 64 bit](#1-solo-a-64-bit) - sezione
+- [sommario](#11-indice-delle-regole-generato) - parola chiave, sezione: Indice finale
+- [sommario gerarchico](#11-indice-delle-regole-generato) - parola chiave, sezione: Indice finale
 - [sottoform](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
 - [sublime](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
 
