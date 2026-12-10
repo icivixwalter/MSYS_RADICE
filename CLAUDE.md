@@ -166,6 +166,16 @@ Codice puro in OBJECT\  ──►  hash di confronto in 05_HASH  ──►  GitH
 - Access chiuso prima di collaudo e salvataggi.
 - Il navigatore è descritto in dettaglio in [MSYS_06](MSYS_06_OPERAZIONI_COLLETTIVE.md) e nella sezione 00b del master plan.
 
+### Librerie di sistema (07_DLL)
+
+- La fonte unica delle librerie di sistema usate dai progetti Access è `07_DLL\LIBRERIE.txt`: una riga per libreria, con nome, GUID, versione, percorso, SHA-256 e stato. Nessun altro file elenca librerie.
+- Le librerie non si copiano dentro i microprogetti né in MSYS: restano dove le ha installate Office, e i riferimenti puntano lì. Non si copiano file di sistema in System32 o nelle cartelle di Office.
+- Una riga con stato `DA_VERIFICARE` o `REGISTRATO_MA_FILE_NON_TROVATO` blocca la ricostruzione dei riferimenti del database che la usa, finché non è risolta.
+- Un riferimento VBA rotto si ripara con la routine `RIFERIMENTO_RIAGGANCIA` (modulo del database), passando GUID e versione della riga corrispondente.
+- La registrazione di Windows (`regsvr32`, `regtlib`) passa dallo script `07_DLL\RIPARA_LIBRERIE.bat`, che in modalità di controllo non modifica nulla e richiede SI prima di registrare.
+- Un database che punta a una copia esterna (per esempio `DF14\DLL_LIBRERIE`, versione di Office 2007) va riallineato alla versione installata.
+- Il master plan del livello è `07_DLL\MASTER_PLAN_07_DLL.md`.
+
 ## 5. Master plan e file generati
 
 - Dopo ogni modifica al master plan si rigenerano le pagine con `STRUMENTI\genera_master_plan.py`. `.md` e `.html` restano allineati.
@@ -441,6 +451,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
     - [2.5 Flusso di lavoro](#2-5-flusso-di-lavoro)
 - **[3. Codice in testo e hash](#3-codice-in-testo-e-hash)**
 - **[4. Navigatore e salvataggi](#4-navigatore-e-salvataggi)**
+    - [Librerie di sistema (07_DLL)](#librerie-di-sistema-07-dll)
 - **[5. Master plan e file generati](#5-master-plan-e-file-generati)**
 - **[6. Git](#6-git)**
 - **[7. Allineamento dopo ogni modifica](#7-allineamento-dopo-ogni-modifica)**
@@ -505,7 +516,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 **G**
 - [genera_master_plan](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
 - [generati](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
-- [git](#6-git) - parola chiave, sezione: Git
+- [Git](#6-git) - sezione
 - [GitHub](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
 - [gitignore](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
 
@@ -519,6 +530,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [Indice e parole chiave](#0-indice-e-parole-chiave) - sezione
 
 **L**
+- [Librerie di sistema (07_DLL)](#librerie-di-sistema-07-dll) - paragrafo
 - [Lista di controllo prima di modificare un microprogetto](#lista-di-controllo-prima-di-modificare-un-microprogetto) - paragrafo
 - [livelli](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
 - [LongPtr](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
