@@ -1,13 +1,13 @@
-# MSYS_NAVIGATORE.ps1 - navigatore di MSYS in PowerShell (passo 1)
-# Il lanciatore MSYS_GESTIONE_ATTIVITA.bat avvia questo file.
+# NAVIGATORE_N01_PRINCIPALE.ps1 - navigatore di MSYS in PowerShell (passo 1)
+# Il lanciatore NAVIGATORE_N01_PRINCIPALE.bat avvia questo file.
 # Comandi da MSYS_COMANDI.txt (voci C e L). Le voci M G S R I Z restano nel vecchio
-# navigatore MSYS_VECCHIO_NAVIGATORE.bat, richiamato dalla voce V, fino alla migrazione.
+# navigatore 08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat, richiamato dalla voce V, fino alla migrazione.
 $ErrorActionPreference = 'Continue'
 $Versione = '2026.12.10-passo1'
 $Radice = $PSScriptRoot
 $FileComandi = Join-Path $Radice 'MSYS_COMANDI.txt'
 $FileEsito = Join-Path $env:TEMP 'msys_nav_esito.txt'
-$VecchioNavigatore = Join-Path $Radice 'MSYS_VECCHIO_NAVIGATORE.bat'
+$VecchioNavigatore = Join-Path $Radice '08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat'
 $script:MostraLista = $false
 $script:Comandi = @()
 
@@ -27,7 +27,7 @@ function Leggi-Comandi {
 function Controlla-Versione {
     # confronta i file del navigatore con la versione committata: segnala modifiche non su GitHub
     $script:Avviso = @()
-    $righe = @(git -C $Radice status --porcelain -- MSYS_NAVIGATORE.ps1 MSYS_GESTIONE_ATTIVITA.bat 2>$null)
+    $righe = @(git -C $Radice status --porcelain -- NAVIGATORE_N01_PRINCIPALE.ps1 NAVIGATORE_N01_PRINCIPALE.bat 2>$null)
     if ($LASTEXITCODE -ne 0) {
         $script:Avviso += 'Controllo Git non disponibile: versione del navigatore non verificata.'
         return
@@ -45,11 +45,12 @@ function Controlla-Versione {
 
 function Mostra-Intestazione {
     Write-Host '************************************************************' -ForegroundColor Cyan
-    Write-Host '***   MSYS - GESTIONE ATTIVITA   (disco locale C:)' -ForegroundColor Cyan
+    Write-Host '***   NAVIGATORE MSYS   (disco locale C:)' -ForegroundColor Cyan
     Write-Host ('CARTELLA CORRENTE: ' + $Radice)
     Write-Host ''
     Write-Host 'I COMANDI SONO CARICATI DA MSYS_COMANDI.txt (voci C e L).'
     Write-Host 'Dopo un pull riapri questo navigatore.'
+    Write-Host 'N01 (questo) = comandi C e L.  N02 DI SERVIZIO = M G S R I Z, si apre con V.' -ForegroundColor Yellow
     Write-Host ('Versione navigatore: ' + $Versione) -ForegroundColor DarkGray
     foreach ($a in $script:Avviso) { Write-Host ('ATTENZIONE: ' + $a) -ForegroundColor Yellow }
     Write-Host '************************************************************' -ForegroundColor Cyan
@@ -80,13 +81,13 @@ function Mostra-Menu {
     $script:Comandi = Leggi-Comandi
     Mostra-Intestazione
     Write-Host '  C  COMANDI DA FILE  (scegli con le frecce)'
-    Write-Host '  L  ELENCO COMANDI IMPORTATI  (mostra o nascondi)'
+    Write-Host '  L  ELENCO COMANDI IMPORTATI  (schermata, Invio torna al menu)'
     Write-Host '  M  MASTER PLAN      G  GIT COLLETTIVO      S  SALVATAGGI 7z'
     Write-Host '  R  PROFILI WT       I  ISTRUZIONI          Z  RICOSTRUZIONE DA ZERO DA GITHUB'
-    Write-Host '  V  VECCHIO NAVIGATORE COMPLETO  (M G S R I Z: temporaneo, lettere aprono quello)'
+    Write-Host '  V  NAVIGATORE N02 DI SERVIZIO  (M G S R I Z: si apre da qui, non cancellarlo)'
+    Write-Host '  A  AIUTO: come usare N01 e N02'
     Write-Host '  0  ESCI'
     Write-Host '************************************************************'
-    if ($script:MostraLista) { Mostra-Lista }
 }
 
 function Esegui-Comando($r) {
@@ -140,6 +141,33 @@ function Scegli-Comando {
     }
 }
 
+function Mostra-Aiuto {
+    Clear-Host
+    Write-Host '==================== COME USARE I DUE NAVIGATORI ====================' -ForegroundColor Cyan
+    Write-Host ''
+    Write-Host 'NAVIGATORE_N01_PRINCIPALE (questo file, apri da NAVIGATORE_N01_PRINCIPALE.bat)'
+    Write-Host '  - comandi da MSYS_COMANDI.txt: voce C (selettore con le frecce), voce L (elenco)'
+    Write-Host ''
+    Write-Host 'NAVIGATORE_N02_DI_SERVIZIO (cartella 08_BAT)'
+    Write-Host '  - serve per M (master plan), G (git), S (salvataggi), R (profili), I (istruzioni), Z (ricostruzione)'
+    Write-Host '  - si apre dalla voce V di questo menu, oppure a mano da 08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat'
+    Write-Host '  - NON cancellarlo: finche'' queste voci non sono migrate in N01 e'' l''unico modo per usarle'
+    Write-Host '  - quando tutte le voci saranno migrate, resta come copia di riserva'
+    Write-Host ''
+    Write-Host 'Dopo un pull di GitHub, riapri N01: l''avviso in alto dice se i file non corrispondono a GitHub.'
+    Write-Host '====================================================================' -ForegroundColor Cyan
+    Write-Host ''
+    Read-Host 'Premi Invio per tornare al menu' | Out-Null
+}
+
+function Mostra-ElencoPagina {
+    Clear-Host
+    $script:Comandi = Leggi-Comandi
+    Mostra-Lista
+    Write-Host ''
+    Read-Host 'Premi Invio per tornare al menu principale' | Out-Null
+}
+
 function Apri-VecchioNavigatore {
     Set-Location -LiteralPath $Radice
     & cmd.exe /c $VecchioNavigatore
@@ -154,8 +182,9 @@ if ($MyInvocation.InvocationName -ne '.') {
         $scelta = (Read-Host 'Scelta').Trim().ToUpper()
         switch ($scelta) {
             'C' { Scegli-Comando }
-            'L' { $script:MostraLista = -not $script:MostraLista }
+            'L' { Mostra-ElencoPagina }
             'V' { Apri-VecchioNavigatore }
+            'A' { Mostra-Aiuto }
             'M' { Apri-VecchioNavigatore }
             'G' { Apri-VecchioNavigatore }
             'S' { Apri-VecchioNavigatore }

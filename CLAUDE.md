@@ -160,11 +160,50 @@ Codice puro in OBJECT\  ──►  hash di confronto in 05_HASH  ──►  GitH
 
 ## 4. Navigatore e salvataggi
 
-- Il navigatore `MSYS_GESTIONE_ATTIVITA.bat` sta fuori da MSYS (in `PROGETTI_MDB` o in una cartella di prova). Dentro MSYS la voce `Z` si blocca.
+- La voce `Z` si blocca se il navigatore che la esegue sta dentro la cartella MSYS. Il principale `NAVIGATORE_N01_PRINCIPALE.bat` sta in MSYS, e la copia di servizio sta in `08_BAT`, quindi anche lì la `Z` è bloccata. Per ricostruire, copiare `NAVIGATORE_N02_DI_SERVIZIO.bat` fuori da MSYS (per esempio in una cartella di prova) e lanciarlo da lì.
 - `Z` ricostruisce sempre `C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS`. Prima l'utente rinomina a mano la MSYS originale in `MSYS2` e crea una MSYS vuota. `Z` non rinomina nulla.
 - Non si cancella mai. I salvataggi aggiungono archivi con progressivo; la vecchia cartella si manda nel cestino solo a mano.
 - Access chiuso prima di collaudo e salvataggi.
 - Il navigatore è descritto in dettaglio in [MSYS_06](MSYS_06_OPERAZIONI_COLLETTIVE.md) e nella sezione 00b del master plan.
+
+### Stato del lavoro: ATTIVE, ESEGUITE (DONE), TODO
+
+Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si aggiorna a ogni passo completato, ogni volta che un'attività cambia stato. Ogni voce ESEGUITA riporta il commit o lo stato di Git. Le stesse liste sono nei file della cartella MSYS: `TODO.md` (ATTIVE e TODO, il punto da cui riprendere) e `DONE.md` (ESEGUITE). I tre posti devono restare uguali, e a questi si aggiungono le pagine del master plan `MSYS_10_TODO.md` e `MSYS_11_DONE.md` (copie da rigenerare a ogni modifica, poi `genera_master_plan.py` e `menu_msys.py`). Il menu le mette in fondo, dopo i livelli. Se manca il ricordo di dove si era rimasti, si riprende da `TODO.md`.
+
+**ATTIVE (in corso)**
+- Prova a mano del navigatore principale `NAVIGATORE_N01_PRINCIPALE.bat`: avvio, voce A, voce L, selettore C con le frecce, comando 01, voce V, navigatore di servizio da `08_BAT`. In attesa dell'esito della prova.
+
+**ESEGUITE (DONE)**
+- Navigatore PowerShell, passo 1 (menu C con selettore a frecce, voce L, avviso Git): commit locale `e8c1d17`.
+- Inventario librerie `07_DLL\LIBRERIE.txt`: pubblicato su GitHub, commit `061b0b8`.
+- Regole sulle librerie in CLAUDE.md, sezione 4, e master plan del livello `07_DLL`: commit locali `afc968e` (radice) e `63f63eb` (master plan).
+- Rinomina dei navigatori in N01 PRINCIPALE e N02 DI SERVIZIO, copia di servizio in `08_BAT`, aiuto `A`, voce `L` a schermata con ritorno al menu: **non committato**.
+- Regole sui navigatori e sulla voce `Z` in CLAUDE.md, sezione 4: **non committato**.
+- Lista ATTIVE / ESEGUITE / TODO e regola sui menu (sezione 5, menu ad albero `MSYS_MENU.js` filtrabile): **non committato**.
+- Backup automatico prima del pull (`STRUMENTI\AGGIORNA_TUTTO.ps1`, repository del master plan): **non committato**, da provare.
+
+**TODO (in ordine)**
+1. Dopo la prova: commit locale di radice (N01, `.gitignore`, CLAUDE.md), di `08_BAT` (copia N02) e del master plan (`MASTER_PLAN`).
+2. Push su GitHub, solo dopo conferma dell'utente.
+3. Migrare nel navigatore principale le voci M, G, S, R, I e Z dal servizio (passo 2).
+4. Voce `Z` nativa, che ricostruisce in `MSYS_NUOVA` fuori da MSYS, e scambio con `MSYS_OLD` (procedura da confermare).
+5. Verifica dei collegamenti con la tabella numerata (primo passo proposto: solo verifica, senza ricostruzione automatica).
+6. Scrivere `07_DLL\RIPARA_LIBRERIE.bat`, in modalità di controllo per default.
+7. Riparare il riferimento rotto `dao360.dll` e verificare le 8 librerie `DA_VERIFICARE`.
+8. Ripetere l'inventario `07_DLL` in ufficio e confrontare i risultati.
+9. Riallineare i database che usano `DF14\DLL_LIBRERIE` (Office 2007) a Office 16.
+10. Aggiungere al navigatore la voce di controllo librerie (ancora mancante).
+11. Decidere se tenere `MSYS_GESTIONE_ATTIVITA - Copia.bat` nella cartella MSYS (copia di prova, da cancellare a mano se non serve).
+12. Verificare che ogni menu master e sottomenu di progetto sia nella mappa dei microprogetti (sezione 04 del master plan) e quindi nel menu `MSYS_MENU.js`; provare il campo di ricerca del menu.
+
+### Navigatori: regole (da rispettare a ogni modifica o nuovo progetto)
+
+- Ci sono due navigatori. **`NAVIGATORE_N01_PRINCIPALE.bat`** (cartella MSYS, avvia `NAVIGATORE_N01_PRINCIPALE.ps1`) è il principale: comandi da `MSYS_COMANDI.txt` (voce `C` selettore con le frecce, voce `L` elenco), aiuto `A`, accesso al servizio `V`. **`NAVIGATORE_N02_DI_SERVIZIO.bat`** (cartella `08_BAT`) contiene le voci `M`, `G`, `S`, `R`, `I`, `Z` finché non sono migrate nel principale.
+- Il navigatore di servizio si apre da entrambi: dalla voce `V` del principale, oppure a mano da `08_BAT`. **Non si cancella** finché le sue voci non sono migrate nel principale.
+- **Ogni voce torna al menu principale**: al termine di un'azione, con Invio o con `0`. Nessuna schermata lascia l'utente bloccato.
+- I comandi che modificano file (CONFERMA = `S` in `MSYS_COMANDI.txt`) chiedono di digitare SI prima di eseguire. Un comando nuovo va aggiunto al file con ID, menu, comando, significato e conferma.
+- L'intestazione del principale segnala con un avviso i file del navigatore che non corrispondono a GitHub. Prima di una release si committa o si ripristina.
+- Ogni voce nuova o cambiata si descrive nel master plan generale (pagina `MSYS_06_OPERAZIONI_COLLETTIVE`) nello stesso commit, con la regola R9.
 
 ### Librerie di sistema (07_DLL)
 
@@ -177,6 +216,10 @@ Codice puro in OBJECT\  ──►  hash di confronto in 05_HASH  ──►  GitH
 - Il master plan del livello è `07_DLL\MASTER_PLAN_07_DLL.md`.
 
 ## 5. Master plan e file generati
+
+- **Menu master e sottomenu di tutti i progetti**: un solo elenco navigabile, il menu ad albero `MASTER_PLAN\MSYS_MENU.js`, generato da `STRUMENTI\menu_msys.py`. Deve restare filtrabile (campo di ricerca) e navigabile (rami aperti e chiusi). Non si copia il menu dentro le singole pagine.
+- Ogni menu di progetto compare nella mappa dei microprogetti (sezione 04 del master plan, con codice e compito): un menu che non è nella mappa non entra nell'albero.
+- Dopo ogni modifica di menu o pagina si rigenerano nell'ordine `genera_master_plan.py`, poi `menu_msys.py`.
 
 - Dopo ogni modifica al master plan si rigenerano le pagine con `STRUMENTI\genera_master_plan.py`. `.md` e `.html` restano allineati.
 - L'indice finale di questa pagina (sezione 11: sommario gerarchico e indice alfabetico) si rigenera con `STRUMENTI\GENERA_INDICE_REGOLE.ps1` dopo ogni modifica di `CLAUDE.md`, poi con `genera_master_plan.py`. Il master plan generale lo ripete come ultima pagina (`MSYS_00_INDICE_ALFABETICO`), copiandolo da questa sezione: la fonte resta questa.
@@ -351,7 +394,7 @@ copiare anche la form (R1).
 ### R9 Operazioni collettive
 
 Le operazioni che lavorano su piu' microprogetti insieme (pull, push, manifest, master plan, salvataggi) stanno in **un solo menu**,
-`MSYS_GESTIONE_ATTIVITA.bat`, e sono descritte in [MSYS_06](MSYS_06_OPERAZIONI_COLLETTIVE.md): cosa fa ogni voce, dove scrive, cosa richiede.
+`NAVIGATORE_N01_PRINCIPALE.bat`, e sono descritte in [MSYS_06](MSYS_06_OPERAZIONI_COLLETTIVE.md): cosa fa ogni voce, dove scrive, cosa richiede.
 
 - Un nuovo bat collettivo si aggiunge a MSYS_06 e al menu **nello stesso momento**; senza descrizione non si usa.
 - Nessuna operazione collettiva forza git, sovrascrive o cancella archivi: pull solo `--ff-only`, push solo con `SI`, salvataggi solo aggiuntivi.
@@ -379,7 +422,7 @@ Tre esempi collegati in catena: **query di servizio -> form con sottoform -> rep
 - ogni oggetto ha la **Description** (nome esteso e attività), senza la quale non è accettato;
 - il nome completo sta sotto i 64 caratteri;
 - non si copia una form o una query in un altro microprogetto: si usa il servizio o si collegano i dati (R1, R3, R8);
-- dopo la modifica: compilazione, poi `MSYS_GESTIONE_ATTIVITA.bat` (M, poi M: rigenera microprogetti) per aggiornare la tabella degli oggetti.
+- dopo la modifica: compilazione, poi `NAVIGATORE_N01_PRINCIPALE.bat` (M, poi M: rigenera microprogetti) per aggiornare la tabella degli oggetti.
 
 ### 9.1 Esempio 1 - Query di selezione di servizio
 
@@ -451,6 +494,8 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
     - [2.5 Flusso di lavoro](#2-5-flusso-di-lavoro)
 - **[3. Codice in testo e hash](#3-codice-in-testo-e-hash)**
 - **[4. Navigatore e salvataggi](#4-navigatore-e-salvataggi)**
+    - [Stato del lavoro: ATTIVE, ESEGUITE (DONE), TODO](#stato-del-lavoro-attive-eseguite-done-todo)
+    - [Navigatori: regole (da rispettare a ogni modifica o nuovo progetto)](#navigatori-regole-da-rispettare-a-ogni-modifica-o-nuovo-progetto)
     - [Librerie di sistema (07_DLL)](#librerie-di-sistema-07-dll)
 - **[5. Master plan e file generati](#5-master-plan-e-file-generati)**
 - **[6. Git](#6-git)**
@@ -516,7 +561,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 **G**
 - [genera_master_plan](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
 - [generati](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
-- [Git](#6-git) - sezione
+- [git](#6-git) - parola chiave, sezione: Git
 - [GitHub](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
 - [gitignore](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
 
@@ -548,6 +593,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 **N**
 - [navigatore](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
 - [Navigatore e salvataggi](#4-navigatore-e-salvataggi) - sezione
+- [Navigatori: regole (da rispettare a ogni modifica o nuovo progetto)](#navigatori-regole-da-rispettare-a-ogni-modifica-o-nuovo-progetto) - paragrafo
 - [nomi](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 - [Nomi, codici e struttura](#2-nomi-codici-e-struttura) - sezione
 
@@ -601,6 +647,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [sommario](#11-indice-delle-regole-generato) - parola chiave, sezione: Indice finale
 - [sommario gerarchico](#11-indice-delle-regole-generato) - parola chiave, sezione: Indice finale
 - [sottoform](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
+- [Stato del lavoro: ATTIVE, ESEGUITE (DONE), TODO](#stato-del-lavoro-attive-eseguite-done-todo) - paragrafo
 - [sublime](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
 
 **T**

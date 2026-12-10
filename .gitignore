@@ -2,11 +2,10 @@
 # Tutto escluso di default (cartelle dei progetti, database, log, archivi).
 *
 !/.gitignore
-!/MSYS_GESTIONE_ATTIVITA.bat
+!/NAVIGATORE_N01_PRINCIPALE.bat
 !/MSYS_COMANDI.txt
 !/MSYS_SELETTORE.ps1
-!/MSYS_NAVIGATORE.ps1
-!/MSYS_VECCHIO_NAVIGATORE.bat
+!/NAVIGATORE_N01_PRINCIPALE.ps1
 !/Project_MSYS_ATTIVA_GEST.sublime-project
 !/Project_MSYS_PROJECT.sublime-workspace
 !/REAME_MSYS_PROJECT.MD
@@ -16,3 +15,5 @@
 !/07_DLL/
 !/07_DLL/LIBRERIE.txt
 !/07_DLL/MASTER_PLAN_07_DLL.md
+!/DONE.md
+!/TODO.md
