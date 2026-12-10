@@ -1,0 +1,169 @@
+# MSYS_NAVIGATORE.ps1 - navigatore di MSYS in PowerShell (passo 1)
+# Il lanciatore MSYS_GESTIONE_ATTIVITA.bat avvia questo file.
+# Comandi da MSYS_COMANDI.txt (voci C e L). Le voci M G S R I Z restano nel vecchio
+# navigatore MSYS_VECCHIO_NAVIGATORE.bat, richiamato dalla voce V, fino alla migrazione.
+$ErrorActionPreference = 'Continue'
+$Versione = '2026.12.10-passo1'
+$Radice = $PSScriptRoot
+$FileComandi = Join-Path $Radice 'MSYS_COMANDI.txt'
+$FileEsito = Join-Path $env:TEMP 'msys_nav_esito.txt'
+$VecchioNavigatore = Join-Path $Radice 'MSYS_VECCHIO_NAVIGATORE.bat'
+$script:MostraLista = $false
+$script:Comandi = @()
+
+function Leggi-Comandi {
+    $lista = @()
+    if (-not (Test-Path -LiteralPath $FileComandi)) { return $lista }
+    foreach ($riga in (Get-Content -LiteralPath $FileComandi -Encoding UTF8 | Select-Object -Skip 1)) {
+        if ($riga.Trim() -eq '') { continue }
+        $c = $riga.Split('|')
+        if ($c.Count -ge 5) {
+            $lista += [pscustomobject]@{ ID = $c[0]; Menu = $c[1]; Cmd = $c[2]; Sig = $c[3]; Conf = $c[4] }
+        }
+    }
+    return $lista
+}
+
+function Controlla-Versione {
+    # confronta i file del navigatore con la versione committata: segnala modifiche non su GitHub
+    $script:Avviso = @()
+    $righe = @(git -C $Radice status --porcelain -- MSYS_NAVIGATORE.ps1 MSYS_GESTIONE_ATTIVITA.bat 2>$null)
+    if ($LASTEXITCODE -ne 0) {
+        $script:Avviso += 'Controllo Git non disponibile: versione del navigatore non verificata.'
+        return
+    }
+    foreach ($r in $righe) {
+        if ($r.Length -lt 4) { continue }
+        $file = $r.Substring(3).Trim()
+        if ($r.StartsWith('??')) {
+            $script:Avviso += ($file + ' non e'' ancora su GitHub.')
+        } else {
+            $script:Avviso += ($file + ' e'' modificato rispetto a GitHub: committa o ripristina prima di una release.')
+        }
+    }
+}
+
+function Mostra-Intestazione {
+    Write-Host '************************************************************' -ForegroundColor Cyan
+    Write-Host '***   MSYS - GESTIONE ATTIVITA   (disco locale C:)' -ForegroundColor Cyan
+    Write-Host ('CARTELLA CORRENTE: ' + $Radice)
+    Write-Host ''
+    Write-Host 'I COMANDI SONO CARICATI DA MSYS_COMANDI.txt (voci C e L).'
+    Write-Host 'Dopo un pull riapri questo navigatore.'
+    Write-Host ('Versione navigatore: ' + $Versione) -ForegroundColor DarkGray
+    foreach ($a in $script:Avviso) { Write-Host ('ATTENZIONE: ' + $a) -ForegroundColor Yellow }
+    Write-Host '************************************************************' -ForegroundColor Cyan
+    if (Test-Path -LiteralPath $FileEsito) {
+        Write-Host '---- ESITO DELL''ULTIMO LAVORO ----' -ForegroundColor Yellow
+        Get-Content -LiteralPath $FileEsito | ForEach-Object { Write-Host $_ }
+        Write-Host '-----------------------------------' -ForegroundColor Yellow
+    }
+    Write-Host ''
+    Write-Host ''
+}
+
+function Mostra-Lista {
+    Write-Host ''
+    Write-Host '===================== COMANDI IMPORTATI DA MSYS_COMANDI.txt =====================' -ForegroundColor Cyan
+    Write-Host ''
+    Write-Host '  ID   MENU       SIGNIFICATO'
+    foreach ($r in $script:Comandi) { Write-Host ('  {0}   {1,-8}   {2}' -f $r.ID, $r.Menu, $r.Sig) }
+    Write-Host ''
+    Write-Host '  COMANDO ESEGUITO DA CIASCUN ID:'
+    foreach ($r in $script:Comandi) { Write-Host ('  {0}   {1}' -f $r.ID, $r.Cmd) }
+    Write-Host ''
+    Write-Host '=================================================================================' -ForegroundColor Cyan
+}
+
+function Mostra-Menu {
+    Clear-Host
+    $script:Comandi = Leggi-Comandi
+    Mostra-Intestazione
+    Write-Host '  C  COMANDI DA FILE  (scegli con le frecce)'
+    Write-Host '  L  ELENCO COMANDI IMPORTATI  (mostra o nascondi)'
+    Write-Host '  M  MASTER PLAN      G  GIT COLLETTIVO      S  SALVATAGGI 7z'
+    Write-Host '  R  PROFILI WT       I  ISTRUZIONI          Z  RICOSTRUZIONE DA ZERO DA GITHUB'
+    Write-Host '  V  VECCHIO NAVIGATORE COMPLETO  (M G S R I Z: temporaneo, lettere aprono quello)'
+    Write-Host '  0  ESCI'
+    Write-Host '************************************************************'
+    if ($script:MostraLista) { Mostra-Lista }
+}
+
+function Esegui-Comando($r) {
+    if ($r.Conf -eq 'S') {
+        $conferma = Read-Host ('Comando che modifica file (ID ' + $r.ID + '). Digita SI per eseguire, altro = annulla')
+        if ($conferma -ne 'SI') {
+            Set-Content -LiteralPath $FileEsito -Value "Annullato, nulla e' stato toccato." -Encoding UTF8
+            return
+        }
+    }
+    Set-Content -LiteralPath $FileEsito -Value ('ESEGUITO ID ' + $r.ID) -Encoding UTF8
+    Set-Location -LiteralPath $Radice
+    # l'esito va a schermo e nel file, che compare in alto al prossimo giro del menu
+    Invoke-Expression $r.Cmd 2>&1 | Tee-Object -FilePath $FileEsito -Append | Out-Host
+    Read-Host 'Premi Invio per tornare al navigatore' | Out-Null
+}
+
+function Scegli-Comando {
+    $lista = Leggi-Comandi
+    if ($lista.Count -eq 0) {
+        Write-Host 'Nessun comando nel file MSYS_COMANDI.txt.'
+        Read-Host 'Premi Invio per tornare' | Out-Null
+        return
+    }
+    $sel = 0
+    while ($true) {
+        Clear-Host
+        Write-Host 'SELETTORE COMANDI   (frecce su/giu, Invio esegue, Esc annulla)' -ForegroundColor Cyan
+        Write-Host ''
+        for ($i = 0; $i -lt $lista.Count; $i++) {
+            $r = $lista[$i]
+            $testo = ('{0}   {1,-8} {2}' -f $r.ID, $r.Menu, $r.Sig)
+            if ($i -eq $sel) {
+                Write-Host ('> ' + $testo) -BackgroundColor DarkCyan -ForegroundColor White
+            } else {
+                Write-Host ('  ' + $testo)
+            }
+        }
+        Write-Host ''
+        Write-Host ('Comando: ' + $lista[$sel].Cmd) -ForegroundColor DarkGray
+        if ($lista[$sel].Conf -eq 'S') {
+            Write-Host 'Questo comando chiede SI prima di essere eseguito.' -ForegroundColor Yellow
+        }
+        $tasto = [Console]::ReadKey($true)
+        switch ($tasto.Key) {
+            'UpArrow'   { if ($sel -gt 0) { $sel-- } }
+            'DownArrow' { if ($sel -lt ($lista.Count - 1)) { $sel++ } }
+            'Enter'     { Esegui-Comando $lista[$sel]; return }
+            'Escape'    { return }
+        }
+    }
+}
+
+function Apri-VecchioNavigatore {
+    Set-Location -LiteralPath $Radice
+    & cmd.exe /c $VecchioNavigatore
+}
+
+# ---- ciclo principale (non parte se il file viene caricato con dot-sourcing per le prove)
+if ($MyInvocation.InvocationName -ne '.') {
+    Set-Location -LiteralPath $Radice
+    Controlla-Versione
+    while ($true) {
+        Mostra-Menu
+        $scelta = (Read-Host 'Scelta').Trim().ToUpper()
+        switch ($scelta) {
+            'C' { Scegli-Comando }
+            'L' { $script:MostraLista = -not $script:MostraLista }
+            'V' { Apri-VecchioNavigatore }
+            'M' { Apri-VecchioNavigatore }
+            'G' { Apri-VecchioNavigatore }
+            'S' { Apri-VecchioNavigatore }
+            'R' { Apri-VecchioNavigatore }
+            'I' { Apri-VecchioNavigatore }
+            'Z' { Apri-VecchioNavigatore }
+            '0' { exit 0 }
+            default { }
+        }
+    }
+}

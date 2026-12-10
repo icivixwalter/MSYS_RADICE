@@ -3,6 +3,10 @@
 *
 !/.gitignore
 !/MSYS_GESTIONE_ATTIVITA.bat
+!/MSYS_COMANDI.txt
+!/MSYS_SELETTORE.ps1
+!/MSYS_NAVIGATORE.ps1
+!/MSYS_VECCHIO_NAVIGATORE.bat
 !/Project_MSYS_ATTIVA_GEST.sublime-project
 !/Project_MSYS_PROJECT.sublime-workspace
 !/REAME_MSYS_PROJECT.MD
