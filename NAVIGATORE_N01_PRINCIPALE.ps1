@@ -3,10 +3,13 @@
 # Comandi da MSYS_COMANDI.txt (voci C e L). Le voci M G S R I Z restano nel vecchio
 # navigatore 08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat, richiamato dalla voce V, fino alla migrazione.
 $ErrorActionPreference = 'Continue'
-$Versione = '2026.12.10-passo1'
+$Versione = '2026.12.10-passo1-log20'
 $Radice = $PSScriptRoot
 $FileComandi = Join-Path $Radice 'MSYS_COMANDI.txt'
 $FileEsito = Join-Path $env:TEMP 'msys_nav_esito.txt'
+# registro del navigatore: sempre nel livello 20 (20_LOG), in aggiunta, mai sovrascritto (CLAUDE.md, sezione 4)
+$DirLog = Join-Path $Radice '20_LOG'
+$FileLog = Join-Path $DirLog 'NAVIGATORE_LOG.txt'
 $VecchioNavigatore = Join-Path $Radice '08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat'
 $script:MostraLista = $false
 $script:Comandi = @()
@@ -22,6 +25,12 @@ function Leggi-Comandi {
         }
     }
     return $lista
+}
+
+function Scrivi-Log([string]$evento, [string]$testo) {
+    # una riga per evento, aggiunta in fondo al file: il registro non si cancella
+    if (-not (Test-Path -LiteralPath $DirLog)) { New-Item -ItemType Directory -Force -Path $DirLog | Out-Null }
+    Add-Content -LiteralPath $FileLog -Value ('{0}  N01  {1,-8} {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $evento, $testo) -Encoding UTF8
 }
 
 function Controlla-Versione {
@@ -52,6 +61,7 @@ function Mostra-Intestazione {
     Write-Host 'Dopo un pull riapri questo navigatore.'
     Write-Host 'N01 (questo) = comandi C e L.  N02 DI SERVIZIO = M G S R I Z, si apre con V.' -ForegroundColor Yellow
     Write-Host ('Versione navigatore: ' + $Versione) -ForegroundColor DarkGray
+    Write-Host ('Registro dei lavori: 20_LOG\NAVIGATORE_LOG.txt') -ForegroundColor DarkGray
     foreach ($a in $script:Avviso) { Write-Host ('ATTENZIONE: ' + $a) -ForegroundColor Yellow }
     Write-Host '************************************************************' -ForegroundColor Cyan
     if (Test-Path -LiteralPath $FileEsito) {
@@ -95,13 +105,16 @@ function Esegui-Comando($r) {
         $conferma = Read-Host ('Comando che modifica file (ID ' + $r.ID + '). Digita SI per eseguire, altro = annulla')
         if ($conferma -ne 'SI') {
             Set-Content -LiteralPath $FileEsito -Value "Annullato, nulla e' stato toccato." -Encoding UTF8
+            Scrivi-Log 'ANNULLO' ('ID ' + $r.ID + ' non eseguito: SI non digitato')
             return
         }
     }
     Set-Content -LiteralPath $FileEsito -Value ('ESEGUITO ID ' + $r.ID) -Encoding UTF8
     Set-Location -LiteralPath $Radice
+    Scrivi-Log 'COMANDO' ('ID ' + $r.ID + ' - ' + $r.Cmd)
     # l'esito va a schermo e nel file, che compare in alto al prossimo giro del menu
     Invoke-Expression $r.Cmd 2>&1 | Tee-Object -FilePath $FileEsito -Append | Out-Host
+    Scrivi-Log 'FINE' ('ID ' + $r.ID + ' terminato, codice ' + $LASTEXITCODE)
     Read-Host 'Premi Invio per tornare al navigatore' | Out-Null
 }
 
@@ -170,6 +183,7 @@ function Mostra-ElencoPagina {
 
 function Apri-VecchioNavigatore {
     Set-Location -LiteralPath $Radice
+    Scrivi-Log 'APRE' 'navigatore N02 di servizio (08_BAT)'
     & cmd.exe /c $VecchioNavigatore
 }
 
@@ -177,9 +191,11 @@ function Apri-VecchioNavigatore {
 if ($MyInvocation.InvocationName -ne '.') {
     Set-Location -LiteralPath $Radice
     Controlla-Versione
+    Scrivi-Log 'AVVIO' ('navigatore N01 versione ' + $Versione)
     while ($true) {
         Mostra-Menu
         $scelta = (Read-Host 'Scelta').Trim().ToUpper()
+        if ($scelta -ne '') { Scrivi-Log 'VOCE' ('scelta ' + $scelta) }
         switch ($scelta) {
             'C' { Scegli-Comando }
             'L' { Mostra-ElencoPagina }
@@ -191,7 +207,7 @@ if ($MyInvocation.InvocationName -ne '.') {
             'R' { Apri-VecchioNavigatore }
             'I' { Apri-VecchioNavigatore }
             'Z' { Apri-VecchioNavigatore }
-            '0' { exit 0 }
+            '0' { Scrivi-Log 'USCITA' 'navigatore N01 chiuso'; exit 0 }
             default { }
         }
     }

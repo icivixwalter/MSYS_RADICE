@@ -12,7 +12,7 @@ Per trovare subito una regola: scrivi una delle parole della colonna **Parole ch
 | Solo a 64 bit | 64 bit, PtrSafe, LongPtr, VBA7, Win64, 32 bit, collaudo | [1](#1-solo-a-64-bit) |
 | Nomi e struttura | nomi, schema, tabelle, Tbl, codici, DF, TB, UT, filtri, Description, 64 caratteri | [2](#2-nomi-codici-e-struttura) |
 | Codice in testo e hash | hash, manifest, OBJECT, mdb, sublime, testo, fine riga | [3](#3-codice-in-testo-e-hash) |
-| Navigatore e salvataggi | navigatore, Z, MSYS2, salvataggi, S, cestino, Access chiuso | [4](#4-navigatore-e-salvataggi) |
+| Navigatore e salvataggi | navigatore, Z, MSYS2, salvataggi, S, cestino, Access chiuso, log, 20_LOG | [4](#4-navigatore-e-salvataggi) |
 | Master plan e file generati | master plan, genera_master_plan, html, generati, menu | [5](#5-master-plan-e-file-generati) |
 | Git | git, commit, push, pull, SI | [6](#6-git) |
 | Allineamento dopo ogni modifica | allinea, GitHub, salvataggi, hash, master plan, livelli | [7](#7-allineamento-dopo-ogni-modifica) |
@@ -164,6 +164,9 @@ Codice puro in OBJECT\  ──►  hash di confronto in 05_HASH  ──►  GitH
 - `Z` ricostruisce sempre `C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS`. Prima l'utente rinomina a mano la MSYS originale in `MSYS2` e crea una MSYS vuota. `Z` non rinomina nulla.
 - Non si cancella mai. I salvataggi aggiungono archivi con progressivo; la vecchia cartella si manda nel cestino solo a mano.
 - Access chiuso prima di collaudo e salvataggi.
+- **Log nel livello 20.** I log del navigatore (`NAVIGATORE_N01_PRINCIPALE` e `NAVIGATORE_N02_DI_SERVIZIO`) e delle bat e degli script di servizio che lancia (collaudo, salvataggi, rigenerazione del master plan) vanno nella cartella `20_LOG\` della radice MSYS. Nessun log si scrive in `08_BAT\` né accanto ai bat. Il registro del navigatore è `20_LOG\NAVIGATORE_LOG.txt`: una riga per evento (avvio, voce, comando, fine, uscita), sempre in aggiunta, mai sovrascritto. I log non vanno su GitHub.
+- **Ricostruzione da GitHub, senza conflitti (comando 04 `COPIA`, poi scambio).** Il navigatore ricostruisce tutta la cartella MSYS da GitHub in una cartella esterna `MSYS_COPIA_<data-ora>`, accanto a MSYS: clona la radice, il master plan e tutti i repository della mappa. La MSYS in uso non viene toccata. Lo scambio si fa solo se tutto è a posto: la MSYS in uso diventa `MSYS_OLD_<data-ora>` e `MSYS_COPIA_<data-ora>` diventa `MSYS`. Condizioni per lo scambio: (1) la ricostruzione finisce senza errori e i repository con `.git` sono quelli della mappa; (2) nessun repository di MSYS ha modifiche non committate né commit non ancora su GitHub, altrimenti lo scambio si rifiuta e il lavoro resta dov'è (prima `S`, poi `PUSH` con `SI`); (3) Access chiuso. Lo scambio non si fa da dentro MSYS: il navigatore si chiude e un passo esterno rinomina le due cartelle. Nessun archivio viene cancellato: `MSYS_OLD_<data-ora>` si manda nel cestino solo a mano. GitHub non ha database `.mdb`, `06_SALVATAGGI` né `20_LOG`: quei file restano in `MSYS_OLD_<data-ora>` e si copiano a mano nella nuova MSYS.
+- **Stato di attuazione:** la copia da GitHub è costruita (comando 04). Lo scambio e i suoi controlli sono da costruire (TODO, voce 4).
 - Il navigatore è descritto in dettaglio in [MSYS_06](MSYS_06_OPERAZIONI_COLLETTIVE.md) e nella sezione 00b del master plan.
 
 ### Stato del lavoro: ATTIVE, ESEGUITE (DONE), TODO
@@ -171,7 +174,7 @@ Codice puro in OBJECT\  ──►  hash di confronto in 05_HASH  ──►  GitH
 Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si aggiorna a ogni passo completato, ogni volta che un'attività cambia stato. Ogni voce ESEGUITA riporta il commit o lo stato di Git. Le stesse liste sono nei file della cartella MSYS: `TODO.md` (ATTIVE e TODO, il punto da cui riprendere) e `DONE.md` (ESEGUITE). I tre posti devono restare uguali, e a questi si aggiungono le pagine del master plan `MSYS_10_TODO.md` e `MSYS_11_DONE.md` (copie da rigenerare a ogni modifica, poi `genera_master_plan.py` e `menu_msys.py`). Il menu le mette in fondo, dopo i livelli. Se manca il ricordo di dove si era rimasti, si riprende da `TODO.md`.
 
 **ATTIVE (in corso)**
-- Prova a mano del navigatore principale `NAVIGATORE_N01_PRINCIPALE.bat`: avvio, voce A, voce L, selettore C con le frecce, comando 01, voce V, navigatore di servizio da `08_BAT`. In attesa dell'esito della prova.
+- Prova a mano del navigatore principale `NAVIGATORE_N01_PRINCIPALE.bat`: avvio, voce A, voce L, selettore C con le frecce, comando 01, voce V, navigatore di servizio da `08_BAT`. Poi controllo del registro `20_LOG\NAVIGATORE_LOG.txt` (righe AVVIO, VOCE, COMANDO, FINE, USCITA). In attesa dell'esito della prova.
 
 **ESEGUITE (DONE)**
 - Navigatore PowerShell, passo 1 (menu C con selettore a frecce, voce L, avviso Git): commit locale `e8c1d17`.
@@ -181,12 +184,14 @@ Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si a
 - Regole sui navigatori e sulla voce `Z` in CLAUDE.md, sezione 4: **non committato**.
 - Lista ATTIVE / ESEGUITE / TODO e regola sui menu (sezione 5, menu ad albero `MSYS_MENU.js` filtrabile): **non committato**.
 - Backup automatico prima del pull (`STRUMENTI\AGGIORNA_TUTTO.ps1`, repository del master plan): **non committato**, da provare.
+- Log nel livello 20 (`20_LOG\`): i log spostati da `08_BAT` e `06_SALVATAGGI`; navigatori N01 e N02 e script di servizio che scrivono lì; registro `NAVIGATORE_LOG.txt` (regola in sezione 4). **Non committato.**
+- Copia integrale da GitHub (comando 04, `STRUMENTI\COPIA_DA_GITHUB.ps1`): provata il 10/12/2026 in `MSYS_COPIA_2026_12_10_213135`, 23 repository con `.git`, 0 errori. Lo scambio non è ancora fatto. **Non committato.**
 
 **TODO (in ordine)**
 1. Dopo la prova: commit locale di radice (N01, `.gitignore`, CLAUDE.md), di `08_BAT` (copia N02) e del master plan (`MASTER_PLAN`).
 2. Push su GitHub, solo dopo conferma dell'utente.
 3. Migrare nel navigatore principale le voci M, G, S, R, I e Z dal servizio (passo 2).
-4. Voce `Z` nativa, che ricostruisce in `MSYS_NUOVA` fuori da MSYS, e scambio con `MSYS_OLD` (procedura da confermare).
+4. Scambio MSYS con la copia da GitHub (regola in CLAUDE.md, sezione 4): da costruire, con i controlli prima dello scambio e la rinomina `MSYS_OLD_<data-ora>` e `MSYS_COPIA_<data-ora>` -> `MSYS`.
 5. Verifica dei collegamenti con la tabella numerata (primo passo proposto: solo verifica, senza ricostruzione automatica).
 6. Scrivere `07_DLL\RIPARA_LIBRERIE.bat`, in modalità di controllo per default.
 7. Riparare il riferimento rotto `dao360.dll` e verificare le 8 librerie `DA_VERIFICARE`.
