@@ -6,11 +6,11 @@ Aggiornato: 2026-12-11
 
 ## ATTIVE (in corso)
 
-- Prova in ufficio della ricostruzione da zero (CLAUDE.md, sezione 4, passi 1-6): navigatore in `PROGETTI_MDB`, voce `Z`, scambio `MSYS` -> `MSYS_OLD` e `MSYS_NUOVA` -> `MSYS`, copia dei `.mdb`, collaudo. Esito da riportare a casa. Prima serve il push (TODO 1): in ufficio la `Z` prende da GitHub.
+- Prova in ufficio della ricostruzione da zero (CLAUDE.md, sezione 4, passi 1-6): navigatore in `PROGETTI_MDB`, voce `Z`, scambio `MSYS` -> `MSYS_OLD` e `MSYS_NUOVA` -> `MSYS`, copia dei `.mdb`, collaudo. Esito da riportare a casa. Il navigatore unico è su GitHub dall'11/12/2026: in ufficio prima `git pull` della radice, oppure si copia il solo `NAVIGATORE_N01_PRINCIPALE.bat`.
 
 ## TODO (in ordine)
 
-1. Push su GitHub con `SI` dei commit del navigatore unico (radice, master plan, `05_HASH`, `08_BAT`). Finché non è fatto, il comando 02 PULL sposta di nuovo il lavoro in un ramo `backup_` e la `Z`, anche in ufficio, ricostruisce il navigatore vecchio. Dopo il push: `MSYS_NUOVA` nel cestino a mano, `Z` di nuovo e confronto file per file con la MSYS originale (prova superata se restano solo le differenze previste dalle regole).
+1. Nuova prova della `Z` con il navigatore unico su GitHub (push fatto l'11/12/2026): `MSYS_NUOVA` nel cestino a mano, `Z` di nuovo e confronto file per file con la MSYS originale (prova superata se restano solo le differenze previste dalle regole).
 2. Livello 01 (`01_FORM_MASTER\MSys_DEF_FORM_MASTER`) senza repository: la `Z` non lo ricostruisce. Mancano 40 file di codice e di progetto (tra cui `OBJECT\CLASSI\*.cls`, bat `git_*` e `Zip_*`, README) e `Msys_DEF_FORM_MASTER.mdb`. Creare il repository su GitHub e aggiungerlo alla mappa.
 3. Database `.mdb` trattati in due modi: in 36 microprogetti sono su GitHub (contro la regola 2.1, punto 4); in TB40 sono esclusi solo con `.git/info/exclude`, che non va su GitHub. Decidere una regola sola e applicarla con il `.gitignore` di ogni microprogetto.
 4. Radice: il `.gitignore` esclude tutto tranne i file elencati, quindi la `Z` non riporta `A___...A.txt`, `Z___...Z.txt` e `Project_MSYS_PROJECT.sublime-project` (la sezione 7 vuole i progetti Sublime su GitHub). Aggiungerli all'elenco.
