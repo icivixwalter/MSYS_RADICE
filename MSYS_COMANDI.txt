@@ -2,4 +2,3 @@ ID|MENU|COMANDO|SIGNIFICATO|CONFERMA
 01|STATO|powershell -NoProfile -ExecutionPolicy Bypass -File "00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\AGGIORNA_TUTTO.ps1" -Azione STATO|Stato di tutti i repository (sola lettura)|N
 02|PULL|powershell -NoProfile -ExecutionPolicy Bypass -File "00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\AGGIORNA_TUTTO.ps1" -Azione PULL|Pull di tutti i repository, con backup prima|N
 03|PUSH|powershell -NoProfile -ExecutionPolicy Bypass -File "00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\AGGIORNA_TUTTO.ps1" -Azione PUSH|Invia i repository con commit pendenti (chiede SI)|S
-04|COPIA|powershell -NoProfile -ExecutionPolicy Bypass -File "00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\COPIA_DA_GITHUB.ps1"|Copia integrale di MSYS ricostruita da GitHub in una cartella nuova accanto a MSYS (non tocca MSYS)|S
