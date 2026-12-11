@@ -299,7 +299,8 @@ Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si a
 - Prova in ufficio della ricostruzione da zero (CLAUDE.md, sezione 4, passi 1-6): navigatore in `PROGETTI_MDB`, voce `Z`, scambio `MSYS` -> `MSYS_OLD` e `MSYS_NUOVA` -> `MSYS`, copia dei `.mdb`, collaudo. Esito da riportare a casa. Il navigatore unico è su GitHub dall'11/12/2026: in ufficio prima `git pull` della radice, oppure si copia il solo `NAVIGATORE_N01_PRINCIPALE.bat`.
 
 **ESEGUITE (DONE)**
-- Recupero del navigatore unico (11/12/2026): il comando 02 PULL delle 17:34 aveva spostato i commit locali non pushati nel ramo `backup_2026_12_11_173443` e riportato `main` a GitHub, cioè alla vecchia `Z` di N02. `main` riportato sul ramo con fast-forward (radice, master plan, `05_HASH`, `08_BAT`); le modifiche non committate rimesse com'erano; le pagine `.html` rigenerate dopo il pull messe in `stash` nel master plan. Nuova prova reale della `Z` a casa: 23 repository, 0 errori, 1 minuto e 13 secondi. Confronto file per file con la MSYS originale: 864 file identici, 128 diversi solo per il fine riga, 34 diversi tutti per lavoro non ancora su GitHub; mancano i file esclusi per regola, più il livello 01, alcuni `.mdb` e tre file della radice (TODO 2-4). Commit `9019e86` (radice) e `24eda3d` (master plan), pushati su GitHub l'11/12/2026 con `05_HASH` (`0f4434f`) e `08_BAT` (`9eaa780`).
+- **Prova della `Z` superata** (11/12/2026, 18:20): con il navigatore unico su GitHub, la `Z` ha ricostruito `MSYS_NUOVA` in 1 minuto e 18 secondi (21 repository clonati, 2 aggiornati, 0 errori, 23 con `.git`; navigatore `2026.12.11-unico-h`, niente N02). Confronto file per file con la MSYS originale: 895 file identici, 130 diversi solo per il fine riga, `.mdb` presenti in entrambe identici; unica differenza di contenuto i file di Sublime non ancora committati. Mancano solo i file esclusi per regola (`AA_SALVATAGGI`, `BACKUP_*`, `06_SALVATAGGI`, `20_LOG`, `LOGS`) e i punti TODO 1-3 (livello 01, `.mdb` di TB40, tre file della radice). `MSYS_NUOVA` mandata nel cestino dopo la prova. Liste aggiornate, poi salvataggi collettivi `S` e push su GitHub con `SI`.
+- Recupero del navigatore unico (11/12/2026): il comando 02 PULL delle 17:34 aveva spostato i commit locali non pushati nel ramo `backup_2026_12_11_173443` e riportato `main` a GitHub, cioè alla vecchia `Z` di N02. `main` riportato sul ramo con fast-forward (radice, master plan, `05_HASH`, `08_BAT`); le modifiche non committate rimesse com'erano; le pagine `.html` rigenerate dopo il pull messe in `stash` nel master plan. Nuova prova reale della `Z` a casa: 23 repository, 0 errori, 1 minuto e 13 secondi. Confronto file per file con la MSYS originale: 864 file identici, 128 diversi solo per il fine riga, 34 diversi tutti per lavoro non ancora su GitHub; mancano i file esclusi per regola, più il livello 01, alcuni `.mdb` e tre file della radice (oggi TODO 1-3). Commit `9019e86` (radice) e `24eda3d` (master plan), pushati su GitHub l'11/12/2026 con `05_HASH` (`0f4434f`) e `08_BAT` (`9eaa780`).
 - Navigatore: log ben distinto per ogni opzione (cartella `20_LOG\NAVIGATORE\NAV_<lettera>_<NOME>\`, un file per esecuzione con data e ora, intestazione, passi, output, riepilogo, esito; si apre da solo alla fine), righe STATO ed ESITO a schermo con passo e tempo, barra di avanzamento; commit e push con anteprima e `SI` chiesto dal navigatore (`AGGIORNA_TUTTO.ps1`, parametro `-Conferma`); collaudo e profili lanciano direttamente gli script, senza `pause`. `RICOSTRUISCI_LIVELLI.ps1` scrive una riga per repository. Prova con input simulato: `L`, `G` `T`, `G` `U` (anteprima, poi annullato), `Z` (annullata). Prova reale della `Z` a casa: `MSYS_NUOVA` con 23 repository, 0 errori, uguale a GitHub. Commit `9019e86`, pushato l'11/12/2026.
 - Menu del master plan: tendina dei menu completi accanto al campo di ricerca (`STRUMENTI\menu_msys.py`, regola in sezione 5); prova in Edge senza finestra: 43 voci, scelta DF14, ricerca dentro il menu scelto, ritorno a tutti i menu. Commit `9019e86`, pushato l'11/12/2026.
 - Navigatore unico: N02 accorpato in N01 (PowerShell dentro il `.bat`), voce `Z` che crea `MSYS_NUOVA` vuota e la riempie da GitHub, senza script separati. Eliminati: `08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat`, `NAVIGATORE_N01_PRINCIPALE.ps1`, `MSYS_SELETTORE.ps1`, `MSYS_RICOSTRUISCI_DA_ZERO.bat`, `STRUMENTI\COPIA_DA_GITHUB.ps1`; voce 04 tolta da `MSYS_COMANDI.txt`. Prova a casa: menu fuori e dentro MSYS con input simulato. Commit locali `b3b5bcd` (radice), `893e5bc` (master plan), `9eaa780` (`08_BAT`), recuperati dal ramo `backup_2026_12_11_173443` e pushati l'11/12/2026.
@@ -315,21 +316,20 @@ Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si a
 
 **TODO (in ordine)**
 
-1. Nuova prova della `Z` con il navigatore unico su GitHub (push fatto l'11/12/2026): `MSYS_NUOVA` nel cestino a mano, `Z` di nuovo e confronto file per file con la MSYS originale (prova superata se restano solo le differenze previste dalle regole).
-2. Livello 01 (`01_FORM_MASTER\MSys_DEF_FORM_MASTER`) senza repository: la `Z` non lo ricostruisce. Mancano 40 file di codice e di progetto (tra cui `OBJECT\CLASSI\*.cls`, bat `git_*` e `Zip_*`, README) e `Msys_DEF_FORM_MASTER.mdb`. Creare il repository su GitHub e aggiungerlo alla mappa.
-3. Database `.mdb` trattati in due modi: in 36 microprogetti sono su GitHub (contro la regola 2.1, punto 4); in TB40 sono esclusi solo con `.git/info/exclude`, che non va su GitHub. Decidere una regola sola e applicarla con il `.gitignore` di ogni microprogetto.
-4. Radice: il `.gitignore` esclude tutto tranne i file elencati, quindi la `Z` non riporta `A___...A.txt`, `Z___...Z.txt` e `Project_MSYS_PROJECT.sublime-project` (la sezione 7 vuole i progetti Sublime su GitHub). Aggiungerli all'elenco.
-5. Comando 02 PULL a casa: con commit non pushati, prima di spostarli nel ramo `backup_` e riportare `main` a GitHub deve avvisare e chiedere SI (sezione 6). La `Z` deve avvisare se la MSYS in uso ha lavoro non ancora su GitHub.
-6. Valutare una voce del navigatore che copia i `.mdb` da `MSYS_OLD` nella nuova MSYS (stessi percorsi, senza sovrascrivere), per il passo 4 della ricostruzione.
-7. Verifica dei collegamenti con la tabella numerata (primo passo proposto: solo verifica, senza ricostruzione automatica).
-8. Scrivere `07_DLL\RIPARA_LIBRERIE.bat`, in modalità di controllo per default.
-9. Riparare il riferimento rotto `dao360.dll` e verificare le 8 librerie `DA_VERIFICARE`.
-10. Ripetere l'inventario `07_DLL` in ufficio e confrontare i risultati.
-11. Riallineare i database che usano `DF14\DLL_LIBRERIE` (Office 2007) a Office 16.
-12. Aggiungere al navigatore la voce di controllo librerie (ancora mancante).
-13. Decidere se tenere `MSYS_GESTIONE_ATTIVITA - Copia.bat` nella cartella MSYS (copia di prova, da cancellare a mano se non serve).
-14. Verificare che ogni menu master e sottomenu di progetto sia nella mappa dei microprogetti (sezione 04 del master plan) e quindi nel menu `MSYS_MENU.js`; provare il campo di ricerca del menu.
-15. Schema dei nomi v2 (CLAUDE.md, sezione 2.6): decidere i punti aperti della 2.6.8, poi approvare e seguire il piano della 2.6.9.
+1. Livello 01 (`01_FORM_MASTER\MSys_DEF_FORM_MASTER`) senza repository: la `Z` non lo ricostruisce. Mancano 40 file di codice e di progetto (tra cui `OBJECT\CLASSI\*.cls`, bat `git_*` e `Zip_*`, README) e `Msys_DEF_FORM_MASTER.mdb`. Creare il repository su GitHub e aggiungerlo alla mappa.
+2. Database `.mdb` trattati in due modi: in 36 microprogetti sono su GitHub (contro la regola 2.1, punto 4); in TB40 sono esclusi solo con `.git/info/exclude`, che non va su GitHub. Decidere una regola sola e applicarla con il `.gitignore` di ogni microprogetto.
+3. Radice: il `.gitignore` esclude tutto tranne i file elencati, quindi la `Z` non riporta `A___...A.txt`, `Z___...Z.txt` e `Project_MSYS_PROJECT.sublime-project` (la sezione 7 vuole i progetti Sublime su GitHub). Aggiungerli all'elenco.
+4. Comando 02 PULL a casa: con commit non pushati, prima di spostarli nel ramo `backup_` e riportare `main` a GitHub deve avvisare e chiedere SI (sezione 6). La `Z` deve avvisare se la MSYS in uso ha lavoro non ancora su GitHub.
+5. Valutare una voce del navigatore che copia i `.mdb` da `MSYS_OLD` nella nuova MSYS (stessi percorsi, senza sovrascrivere), per il passo 4 della ricostruzione.
+6. Verifica dei collegamenti con la tabella numerata (primo passo proposto: solo verifica, senza ricostruzione automatica).
+7. Scrivere `07_DLL\RIPARA_LIBRERIE.bat`, in modalità di controllo per default.
+8. Riparare il riferimento rotto `dao360.dll` e verificare le 8 librerie `DA_VERIFICARE`.
+9. Ripetere l'inventario `07_DLL` in ufficio e confrontare i risultati.
+10. Riallineare i database che usano `DF14\DLL_LIBRERIE` (Office 2007) a Office 16.
+11. Aggiungere al navigatore la voce di controllo librerie (ancora mancante).
+12. Decidere se tenere `MSYS_GESTIONE_ATTIVITA - Copia.bat` nella cartella MSYS (copia di prova, da cancellare a mano se non serve).
+13. Verificare che ogni menu master e sottomenu di progetto sia nella mappa dei microprogetti (sezione 04 del master plan) e quindi nel menu `MSYS_MENU.js`; provare il campo di ricerca del menu.
+14. Schema dei nomi v2 (CLAUDE.md, sezione 2.6): decidere i punti aperti della 2.6.8, poi approvare e seguire il piano della 2.6.9.
 
 ### Navigatori: regole (da rispettare a ogni modifica o nuovo progetto)
 
@@ -426,16 +426,16 @@ Il log della funzione contiene gli stessi passi e tutto l'output dei programmi r
 ## 7. Allineamento dopo ogni modifica
 
 Ogni modifica ed ogni aggiornamento deve allineare, nell'ordine:
-1. **GitHub**: allineati i livelli che hanno un repository: 00 (`MSys_DEF_MSYS_PROJECT`), 02 (`02_MODELLO_DF`), 03 (`03_ARCHIVI_TB`), 04 (`04_TREEVIEW`), 05 (`05_HASH`), 08 (`08_BAT`), e i file liberi della radice MSYS (repository `MSYS_RADICE`). I commit li fa `S` in automatico; la pubblicazione su GitHub (push) solo con `SI`.
+15. **GitHub**: allineati i livelli che hanno un repository: 00 (`MSys_DEF_MSYS_PROJECT`), 02 (`02_MODELLO_DF`), 03 (`03_ARCHIVI_TB`), 04 (`04_TREEVIEW`), 05 (`05_HASH`), 08 (`08_BAT`), e i file liberi della radice MSYS (repository `MSYS_RADICE`). I commit li fa `S` in automatico; la pubblicazione su GitHub (push) solo con `SI`.
    - **Tutti i microprogetti** sono salvati su GitHub, **compresi i file liberi** nella cartella del microprogetto (readme, `.md`, `.bat`, `.ps1`, progetti Sublime), escluse le sottocartelle di salvataggio `AA_SALVATAGGI`, `AA_BACKUP_GITHUB` e `BACKUP_*`, che restano solo in locale.
    - **Il livello 06 (`06_SALVATAGGI`) non va mai su GitHub**: resta solo in locale, come archivio di recupero.
    - **Cartelle locali di ogni microprogetto**: `AA_SALVATAGGI`, `AA_BACKUP_GITHUB` e `BACKUP_*` vanno nel `.gitignore` di **tutti** i microprogetti (DFxx, TBxx, UTxx, DEF e progetti cliente), e restano solo in locale. Un microprogetto nuovo parte con queste righe nel `.gitignore`.
    - **File dei repository**: su GitHub vanno i file di progetto e il `.gitignore` e il `.gitattributes`, che sono file tracciati. La cartella `.git` non si carica come file: è il repository stesso, e il suo contenuto arriva su GitHub con i commit.
    - **`git status`**: prima di ogni allineamento e di ogni salvataggio si controlla `git status` di ogni repository. Pulito oppure con modifiche: l'esito va scritto nel log del salvataggio, e le modifiche non committate si dichiarano all'utente.
    - Il livello 01 (`01_FORM_MASTER`) non ha ancora un repository: finché non viene creato, non c'è nulla da pubblicare per quel livello.
-2. **Salvataggi**: `S` (salvataggi collettivi) con Access chiuso, dopo che il codice è committato.
-3. **Master plan**: si rigenerano il master plan generale e i micro master plan con `STRUMENTI\genera_master_plan.py` (e `richiami_msys.py` / `menu_msys.py` se cambiano i richiami o il menu).
-4. **Hash (`05_HASH`)**: si rigenerano i manifest del codice puro con `05_HASH\GENERA_MANIFEST_HASH.ps1` (`HASH_GIACOMO_CASA` e `HASH_GIACOMO_UFFICIO`) e si rifà il confronto con `05_HASH\CONFRONTA_HASH.ps1` (`CONFRONTO_CASA.html`). Il manifest deve riflettere il codice committato, non quello prima della modifica. `S` lo fa in automatico per CASA, dopo i commit: rigenera il manifest, committa `05_HASH` e copia i manifest in `06_SALVATAGGI\HASH_SALVATAGGI` (con progressivo). Il manifest UFFICIO si genera solo in ufficio.
+16. **Salvataggi**: `S` (salvataggi collettivi) con Access chiuso, dopo che il codice è committato.
+17. **Master plan**: si rigenerano il master plan generale e i micro master plan con `STRUMENTI\genera_master_plan.py` (e `richiami_msys.py` / `menu_msys.py` se cambiano i richiami o il menu).
+18. **Hash (`05_HASH`)**: si rigenerano i manifest del codice puro con `05_HASH\GENERA_MANIFEST_HASH.ps1` (`HASH_GIACOMO_CASA` e `HASH_GIACOMO_UFFICIO`) e si rifà il confronto con `05_HASH\CONFRONTA_HASH.ps1` (`CONFRONTO_CASA.html`). Il manifest deve riflettere il codice committato, non quello prima della modifica. `S` lo fa in automatico per CASA, dopo i commit: rigenera il manifest, committa `05_HASH` e copia i manifest in `06_SALVATAGGI\HASH_SALVATAGGI` (con progressivo). Il manifest UFFICIO si genera solo in ufficio.
 
 Dopo i quattro passi `git status` deve essere pulito, oppure l'utente deve sapere perché non lo è.
 
@@ -471,14 +471,14 @@ Queste regole valgono per tutti i microprogetti. Prima di ogni modifica a un mic
 
 ### R4 Classi della base comune (TB12)
 
-1. `MSys_TB12_Cls01_LOG` non dipende da niente; le altre classi dipendono **solo** da `Cls01_LOG`.
-2. Tutti i log passano da `Cls01_LOG` e finiscono in `<cartella del database in cui gira la classe>\Logs\`.
-3. Le classi non bloccano il programma: restituiscono `True`/`False` e il motivo in `UltimoErrore`; i messaggi a video
+19. `MSys_TB12_Cls01_LOG` non dipende da niente; le altre classi dipendono **solo** da `Cls01_LOG`.
+20. Tutti i log passano da `Cls01_LOG` e finiscono in `<cartella del database in cui gira la classe>\Logs\`.
+21. Le classi non bloccano il programma: restituiscono `True`/`False` e il motivo in `UltimoErrore`; i messaggi a video
    solo tramite la proprieta' `MostraAvvisi`.
-4. I metodi di controllo ricevono il **punto di chiamata** (es. `"TB01_FrmElencoAtti.cmdAggiorna_Click #03.02#"`), che va nel log.
-5. Solo percorsi relativi al database in cui girano (`CurrentProject.Path`), mai percorsi di altri progetti scritti nel codice.
-6. Ogni classe ha la costante `VERSIONE`; TB30 la usa per trovare i clienti con classi vecchie.
-7. Le classi lavorano sul database in cui girano: in TB12 sui file di TB12, nel cliente sui file del cliente.
+22. I metodi di controllo ricevono il **punto di chiamata** (es. `"TB01_FrmElencoAtti.cmdAggiorna_Click #03.02#"`), che va nel log.
+23. Solo percorsi relativi al database in cui girano (`CurrentProject.Path`), mai percorsi di altri progetti scritti nel codice.
+24. Ogni classe ha la costante `VERSIONE`; TB30 la usa per trovare i clienti con classi vecchie.
+25. Le classi lavorano sul database in cui girano: in TB12 sui file di TB12, nel cliente sui file del cliente.
 
 ### R5 Controllo prima dell'uso
 
@@ -568,15 +568,15 @@ su quel database, **solo in lettura**; se e' vuoto si comporta come sempre.
 
 **Regole**
 
-1. **Niente copie**: form, query e moduli del servizio restano solo nel proprietario. Migliorando il servizio, tutti i
+26. **Niente copie**: form, query e moduli del servizio restano solo nel proprietario. Migliorando il servizio, tutti i
    clienti hanno subito la versione nuova.
-2. **Niente riferimenti VBA** a un altro database (R2): se il proprietario manca, il cliente compila e funziona lo stesso;
+27. **Niente riferimenti VBA** a un altro database (R2): se il proprietario manca, il cliente compila e funziona lo stesso;
    il pulsante lo segnala con un messaggio (R5).
-3. **Percorso relativo** dalla cartella del cliente (`..\..\<microprogetto>\MDB\...`): uguale a casa e in ufficio.
-4. **Sola lettura**: il servizio legge il database del cliente ma non lo modifica. Per modificare si va nel proprietario.
-5. **Un parametro solo**, semplice: il percorso del database del cliente (eventualmente `percorso|opzione`).
-6. **Memoria**: sono due Access aperti insieme (in ufficio circa 150-250 MB in piu'): chiudere il servizio quando si e' finito.
-7. Ogni servizio offerto e' nel **catalogo dei servizi** (sezione 01d del master plan generale) e descritto nel master plan del proprietario.
+28. **Percorso relativo** dalla cartella del cliente (`..\..\<microprogetto>\MDB\...`): uguale a casa e in ufficio.
+29. **Sola lettura**: il servizio legge il database del cliente ma non lo modifica. Per modificare si va nel proprietario.
+30. **Un parametro solo**, semplice: il percorso del database del cliente (eventualmente `percorso|opzione`).
+31. **Memoria**: sono due Access aperti insieme (in ufficio circa 150-250 MB in piu'): chiudere il servizio quando si e' finito.
+32. Ogni servizio offerto e' nel **catalogo dei servizi** (sezione 01d del master plan generale) e descritto nel master plan del proprietario.
 
 **Perche' non le alternative**: il riferimento VBA a un altro .mdb come libreria blocca la compilazione del cliente se il
 file manca o si sposta (R2); una classe copiata nel cliente non puo' portarsi dietro una form, quindi si finirebbe per
@@ -595,11 +595,11 @@ Le operazioni che lavorano su piu' microprogetti insieme (pull, push, manifest, 
 
 ### Lista di controllo prima di modificare un microprogetto
 
-1. La modifica rispetta R1-R9? Se no: prima si decide qui l'eccezione o la nuova regola.
-2. Chi usa gli oggetti che cambio? (inventario, catalogo TB99, clienti di TB12)
-3. Copia di sicurezza del database (`MDB\BACKUP_CLAUDE_*`).
-4. Modifica, poi compilazione e test.
-5. Aggiorno il master plan del microprogetto e, se cambia una regola o lo stato, questo file e il master plan generale (#10, #11, #12).
+33. La modifica rispetta R1-R9? Se no: prima si decide qui l'eccezione o la nuova regola.
+34. Chi usa gli oggetti che cambio? (inventario, catalogo TB99, clienti di TB12)
+35. Copia di sicurezza del database (`MDB\BACKUP_CLAUDE_*`).
+36. Modifica, poi compilazione e test.
+37. Aggiorno il master plan del microprogetto e, se cambia una regola o lo stato, questo file e il master plan generale (#10, #11, #12).
 
 ## 9. Esempi di costruzione (microprogetto MSys_DF14)
 
