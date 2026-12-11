@@ -12,7 +12,7 @@ Per trovare subito una regola: scrivi una delle parole della colonna **Parole ch
 | Solo a 64 bit | 64 bit, PtrSafe, LongPtr, VBA7, Win64, 32 bit, collaudo | [1](#1-solo-a-64-bit) |
 | Nomi e struttura | nomi, schema, tabelle, Tbl, codici, DF, TB, UT, filtri, Description, 64 caratteri, quattro codici, albero, master, detail, Qry, estrazione | [2](#2-nomi-codici-e-struttura) |
 | Codice in testo e hash | hash, manifest, OBJECT, mdb, sublime, testo, fine riga | [3](#3-codice-in-testo-e-hash) |
-| Navigatore principale: opzioni e uso | navigatore principale, opzioni, voci, menu del navigatore, C, L, M, G, S, R, A, uso, ufficio, casa | [4](#navigatore-principale-opzioni-e-uso) |
+| Navigatore principale: opzioni e uso | navigatore principale, opzioni, voci, menu del navigatore, C, L, M, G, S, R, A, uso, ufficio, casa, log delle funzioni, riga di stato, esito | [4](#navigatore-principale-opzioni-e-uso) |
 | Navigatore e salvataggi | navigatore, Z, ricostruzione, recovery, MSYS_NUOVA, MSYS_OLD, salvataggi, S, cestino, Access chiuso, log, 20_LOG | [4](#4-navigatore-e-salvataggi) |
 | Master plan e file generati | master plan, genera_master_plan, html, generati, menu | [5](#5-master-plan-e-file-generati) |
 | Git | git, commit, push, pull, SI | [6](#6-git) |
@@ -278,7 +278,7 @@ La parte fissa occupa al massimo 23 caratteri: PROGETTO 4 + ARCHIVIO 4 + TIPO 6 
 - La voce `Z` del navigatore unico (`NAVIGATORE_N01_PRINCIPALE.bat`, radice MSYS) crea `MSYS_NUOVA` fuori dalla MSYS in uso e la riempie da GitHub: clona `MSYS_RADICE`, poi `MSys_DEF_MSYS_PROJECT`, poi lancia `STRUMENTI\RICOSTRUISCI_LIVELLI.ps1`, che clona tutti i repository della mappa. Funziona da dentro MSYS, senza blocchi: crea `MSYS_NUOVA` nella cartella sopra (`PROGETTI_MDB\MSYS_NUOVA`) e non scrive mai dentro la MSYS da cui parte. Da fuori MSYS crea `MSYS_NUOVA` accanto al navigatore. Se `MSYS_NUOVA` esiste ed è piena si rifiuta e non tocca nulla. Non rinomina e non cancella nulla.
 - Non si cancella mai. I salvataggi aggiungono archivi con progressivo; la vecchia cartella si manda nel cestino solo a mano.
 - Access chiuso prima di collaudo e salvataggi.
-- **Log nel livello 20.** I log del navigatore (`NAVIGATORE_N01_PRINCIPALE`, unico) e delle bat e degli script di servizio che lancia (collaudo, salvataggi, rigenerazione del master plan) vanno nella cartella `20_LOG\` della radice MSYS. Nessun log si scrive in `08_BAT\` né accanto ai bat. Il registro del navigatore è `20_LOG\NAVIGATORE_LOG.txt`: una riga per evento (avvio, voce, comando, fine, uscita), sempre in aggiunta, mai sovrascritto. I log non vanno su GitHub.
+- **Log nel livello 20.** I log del navigatore (`NAVIGATORE_N01_PRINCIPALE`, unico) e delle bat e degli script di servizio che lancia (collaudo, salvataggi, rigenerazione del master plan) vanno nella cartella `20_LOG\` della radice MSYS. Nessun log si scrive in `08_BAT\` né accanto ai bat. Il registro del navigatore è `20_LOG\NAVIGATORE_LOG.txt`: una riga per evento (avvio, voce, inizio e fine di ogni funzione con l'esito, uscita), sempre in aggiunta, mai sovrascritto. **Ogni opzione del navigatore ha il suo log, ben distinto**: una cartella per opzione, `20_LOG\NAVIGATORE\NAV_<lettera>_<sotto-lettera>_<NOME>\`, e dentro un file per ogni esecuzione con data e ora nel nome (`NAV_G_P_GIT_PULL_2026-12-11_15-49-12_LOG.txt`). Il file ha un'intestazione (opzione, data, PC, versione del navigatore), ogni passo, tutto l'output dei programmi che lancia, il riepilogo dei passi riusciti e con errori e l'esito, e **si apre da solo con il Blocco note alla fine dell'opzione**. L'opzione mostra anche a schermo una **riga di stato** per ogni passo (passo in corso, tempo trascorso) e una riga finale di **esito** (OK, ANNULLATA, ERRORE). Un'opzione nuova del navigatore nasce con la sua cartella di log, le sue righe di stato e l'apertura del log alla fine. Fuori da MSYS i log vanno in `20_LOG` accanto al navigatore. I log non vanno su GitHub.
 - **Ricostruzione da zero da GitHub (recovery).** Serve quando in MSYS non funziona più nulla. Il navigatore non ricostruisce mai dentro la MSYS da cui è aperto, perché un file aperto non si può scaricare su se stesso: lavora fuori, su una cartella nuova, e lo scambio si fa a mano. Procedura:
     1. avviare il navigatore. Quello dentro MSYS va bene. Se la MSYS in uso non funziona più o manca, si copia il solo `NAVIGATORE_N01_PRINCIPALE.bat` in `C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\` e si avvia da lì: è un file solo;
     2. voce `Z` con `SI`: crea `PROGETTI_MDB\MSYS_NUOVA` (non deve esistere, oppure deve essere vuota) e la riempie da GitHub: radice con il navigatore, master plan, tutti i repository della mappa e i livelli;
@@ -296,11 +296,13 @@ La parte fissa occupa al massimo 23 caratteri: PROGETTO 4 + ARCHIVIO 4 + TIPO 6 
 Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si aggiorna a ogni passo completato, ogni volta che un'attività cambia stato. Ogni voce ESEGUITA riporta il commit o lo stato di Git. Le stesse liste sono nei file della cartella MSYS: `TODO.md` (ATTIVE e TODO, il punto da cui riprendere) e `DONE.md` (ESEGUITE). I tre posti devono restare uguali, e a questi si aggiungono le pagine del master plan `MSYS_10_TODO.md` e `MSYS_11_DONE.md` (copie da rigenerare a ogni modifica, poi `genera_master_plan.py` e `menu_msys.py`). Il menu le mette in fondo, dopo i livelli. Se manca il ricordo di dove si era rimasti, si riprende da `TODO.md`.
 
 **ATTIVE (in corso)**
-- Prova in ufficio della ricostruzione da zero (CLAUDE.md, sezione 4, passi 1-6): navigatore in `PROGETTI_MDB`, voce `Z`, scambio `MSYS` -> `MSYS_OLD` e `MSYS_NUOVA` -> `MSYS`, copia dei `.mdb`, collaudo. Esito da riportare a casa.
+- Prova in ufficio della ricostruzione da zero (CLAUDE.md, sezione 4, passi 1-6): navigatore in `PROGETTI_MDB`, voce `Z`, scambio `MSYS` -> `MSYS_OLD` e `MSYS_NUOVA` -> `MSYS`, copia dei `.mdb`, collaudo. Esito da riportare a casa. Prima serve il push (TODO 1): in ufficio la `Z` prende da GitHub.
 
 **ESEGUITE (DONE)**
-- Menu del master plan: tendina dei menu completi accanto al campo di ricerca (`STRUMENTI\menu_msys.py`, regola in sezione 5); prova in Edge senza finestra: 43 voci, scelta DF14, ricerca dentro il menu scelto, ritorno a tutti i menu. **Non committato.**
-- Navigatore unico: N02 accorpato in N01 (PowerShell dentro il `.bat`), voce `Z` che crea `MSYS_NUOVA` vuota e la riempie da GitHub, senza script separati. Eliminati: `08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat`, `NAVIGATORE_N01_PRINCIPALE.ps1`, `MSYS_SELETTORE.ps1`, `MSYS_RICOSTRUISCI_DA_ZERO.bat`, `STRUMENTI\COPIA_DA_GITHUB.ps1`; voce 04 tolta da `MSYS_COMANDI.txt`. Prova a casa: menu fuori e dentro MSYS con input simulato. Commit locali `b3b5bcd` (radice), `893e5bc` (master plan), `9eaa780` (`08_BAT`), non ancora pushati.
+- Recupero del navigatore unico (11/12/2026): il comando 02 PULL delle 17:34 aveva spostato i commit locali non pushati nel ramo `backup_2026_12_11_173443` e riportato `main` a GitHub, cioè alla vecchia `Z` di N02. `main` riportato sul ramo con fast-forward (radice, master plan, `05_HASH`, `08_BAT`); le modifiche non committate rimesse com'erano; le pagine `.html` rigenerate dopo il pull messe in `stash` nel master plan. Nuova prova reale della `Z` a casa: 23 repository, 0 errori, 1 minuto e 13 secondi. Confronto file per file con la MSYS originale: 864 file identici, 128 diversi solo per il fine riga, 34 diversi tutti per lavoro non ancora su GitHub; mancano i file esclusi per regola, più il livello 01, alcuni `.mdb` e tre file della radice (TODO 2-4). Committato l'11/12/2026 (commit «Navigatore unico recuperato dopo il PULL...»), push da fare con `SI`.
+- Navigatore: log ben distinto per ogni opzione (cartella `20_LOG\NAVIGATORE\NAV_<lettera>_<NOME>\`, un file per esecuzione con data e ora, intestazione, passi, output, riepilogo, esito; si apre da solo alla fine), righe STATO ed ESITO a schermo con passo e tempo, barra di avanzamento; commit e push con anteprima e `SI` chiesto dal navigatore (`AGGIORNA_TUTTO.ps1`, parametro `-Conferma`); collaudo e profili lanciano direttamente gli script, senza `pause`. `RICOSTRUISCI_LIVELLI.ps1` scrive una riga per repository. Prova con input simulato: `L`, `G` `T`, `G` `U` (anteprima, poi annullato), `Z` (annullata). Prova reale della `Z` a casa: `MSYS_NUOVA` con 23 repository, 0 errori, uguale a GitHub. Committato l'11/12/2026 con il recupero, push da fare con `SI`.
+- Menu del master plan: tendina dei menu completi accanto al campo di ricerca (`STRUMENTI\menu_msys.py`, regola in sezione 5); prova in Edge senza finestra: 43 voci, scelta DF14, ricerca dentro il menu scelto, ritorno a tutti i menu. Committato l'11/12/2026 con il recupero, push da fare con `SI`.
+- Navigatore unico: N02 accorpato in N01 (PowerShell dentro il `.bat`), voce `Z` che crea `MSYS_NUOVA` vuota e la riempie da GitHub, senza script separati. Eliminati: `08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat`, `NAVIGATORE_N01_PRINCIPALE.ps1`, `MSYS_SELETTORE.ps1`, `MSYS_RICOSTRUISCI_DA_ZERO.bat`, `STRUMENTI\COPIA_DA_GITHUB.ps1`; voce 04 tolta da `MSYS_COMANDI.txt`. Prova a casa: menu fuori e dentro MSYS con input simulato. Commit locali `b3b5bcd` (radice), `893e5bc` (master plan), `9eaa780` (`08_BAT`), non ancora pushati (recuperati dal ramo `backup_2026_12_11_173443`).
 - Navigatore PowerShell, passo 1 (menu C con selettore a frecce, voce L, avviso Git): commit locale `e8c1d17`.
 - Inventario librerie `07_DLL\LIBRERIE.txt`: pubblicato su GitHub, commit `061b0b8`.
 - Regole sulle librerie in CLAUDE.md, sezione 4, e master plan del livello `07_DLL`: commit `afc968e` (radice) e `63f63eb` (master plan).
@@ -313,17 +315,21 @@ Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si a
 
 **TODO (in ordine)**
 
-1. Commit della correzione della voce `Z` (registro aperto dopo il clone della radice) e della nuova regola di ricostruzione; prova reale della `Z` a casa in una cartella di prova; poi push su GitHub dei commit con `SI`.
-2. Valutare una voce del navigatore che copia i `.mdb` da `MSYS_OLD` nella nuova MSYS (stessi percorsi, senza sovrascrivere), per il passo 4 della ricostruzione.
-3. Verifica dei collegamenti con la tabella numerata (primo passo proposto: solo verifica, senza ricostruzione automatica).
-4. Scrivere `07_DLL\RIPARA_LIBRERIE.bat`, in modalità di controllo per default.
-5. Riparare il riferimento rotto `dao360.dll` e verificare le 8 librerie `DA_VERIFICARE`.
-6. Ripetere l'inventario `07_DLL` in ufficio e confrontare i risultati.
-7. Riallineare i database che usano `DF14\DLL_LIBRERIE` (Office 2007) a Office 16.
-8. Aggiungere al navigatore la voce di controllo librerie (ancora mancante).
-9. Decidere se tenere `MSYS_GESTIONE_ATTIVITA - Copia.bat` nella cartella MSYS (copia di prova, da cancellare a mano se non serve).
-10. Verificare che ogni menu master e sottomenu di progetto sia nella mappa dei microprogetti (sezione 04 del master plan) e quindi nel menu `MSYS_MENU.js`; provare il campo di ricerca del menu.
-11. Schema dei nomi v2 (CLAUDE.md, sezione 2.6): decidere i punti aperti della 2.6.8, poi approvare e seguire il piano della 2.6.9.
+1. Push su GitHub con `SI` dei commit del navigatore unico (radice, master plan, `05_HASH`, `08_BAT`). Finché non è fatto, il comando 02 PULL sposta di nuovo il lavoro in un ramo `backup_` e la `Z`, anche in ufficio, ricostruisce il navigatore vecchio. Dopo il push: `MSYS_NUOVA` nel cestino a mano, `Z` di nuovo e confronto file per file con la MSYS originale (prova superata se restano solo le differenze previste dalle regole).
+2. Livello 01 (`01_FORM_MASTER\MSys_DEF_FORM_MASTER`) senza repository: la `Z` non lo ricostruisce. Mancano 40 file di codice e di progetto (tra cui `OBJECT\CLASSI\*.cls`, bat `git_*` e `Zip_*`, README) e `Msys_DEF_FORM_MASTER.mdb`. Creare il repository su GitHub e aggiungerlo alla mappa.
+3. Database `.mdb` trattati in due modi: in 36 microprogetti sono su GitHub (contro la regola 2.1, punto 4); in TB40 sono esclusi solo con `.git/info/exclude`, che non va su GitHub. Decidere una regola sola e applicarla con il `.gitignore` di ogni microprogetto.
+4. Radice: il `.gitignore` esclude tutto tranne i file elencati, quindi la `Z` non riporta `A___...A.txt`, `Z___...Z.txt` e `Project_MSYS_PROJECT.sublime-project` (la sezione 7 vuole i progetti Sublime su GitHub). Aggiungerli all'elenco.
+5. Comando 02 PULL a casa: con commit non pushati, prima di spostarli nel ramo `backup_` e riportare `main` a GitHub deve avvisare e chiedere SI (sezione 6). La `Z` deve avvisare se la MSYS in uso ha lavoro non ancora su GitHub.
+6. Valutare una voce del navigatore che copia i `.mdb` da `MSYS_OLD` nella nuova MSYS (stessi percorsi, senza sovrascrivere), per il passo 4 della ricostruzione.
+7. Verifica dei collegamenti con la tabella numerata (primo passo proposto: solo verifica, senza ricostruzione automatica).
+8. Scrivere `07_DLL\RIPARA_LIBRERIE.bat`, in modalità di controllo per default.
+9. Riparare il riferimento rotto `dao360.dll` e verificare le 8 librerie `DA_VERIFICARE`.
+10. Ripetere l'inventario `07_DLL` in ufficio e confrontare i risultati.
+11. Riallineare i database che usano `DF14\DLL_LIBRERIE` (Office 2007) a Office 16.
+12. Aggiungere al navigatore la voce di controllo librerie (ancora mancante).
+13. Decidere se tenere `MSYS_GESTIONE_ATTIVITA - Copia.bat` nella cartella MSYS (copia di prova, da cancellare a mano se non serve).
+14. Verificare che ogni menu master e sottomenu di progetto sia nella mappa dei microprogetti (sezione 04 del master plan) e quindi nel menu `MSYS_MENU.js`; provare il campo di ricerca del menu.
+15. Schema dei nomi v2 (CLAUDE.md, sezione 2.6): decidere i punti aperti della 2.6.8, poi approvare e seguire il piano della 2.6.9.
 
 ### Navigatori: regole (da rispettare a ogni modifica o nuovo progetto)
 
@@ -340,7 +346,16 @@ Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si a
 
 Riferimento unico per l'uso del navigatore: in caso di dubbio si apre questa pagina nel master plan (menu **REGOLE DI PROGRAMMAZIONE**, oppure ricerca `navigatore`). Se il navigatore cambia, questa voce si aggiorna nello stesso commit.
 
-**Avvio.** Doppio clic su `NAVIGATORE_N01_PRINCIPALE.bat`, nella radice MSYS. In alto compaiono la versione, la cartella e, in giallo, un avviso se il file non corrisponde a GitHub. Ogni opzione torna al menu con Invio o con `0`. Ogni scelta va nel registro `20_LOG\NAVIGATORE_LOG.txt`.
+**Avvio.** Doppio clic su `NAVIGATORE_N01_PRINCIPALE.bat`, nella radice MSYS. In alto compaiono la versione, la cartella, dove vanno i log e, in giallo, un avviso se il file non corrisponde a GitHub. Ogni opzione torna al menu con Invio o con `0`.
+
+**Log e riga di stato.** Ogni funzione mostra:
+- `LOG DI QUESTA FUNZIONE:` il file del suo log: ogni opzione ha la sua cartella in `20_LOG\NAVIGATORE\` (per esempio `NAV_G_P_GIT_PULL\`, `NAV_Z_RICOSTRUZIONE\`) e ogni esecuzione un file nuovo con data e ora;
+- righe gialle `STATO  ora  [codice]  passo N: cosa sta facendo  (trascorsi mm:ss)`, e alla fine di ogni passo `terminato: OK` oppure `ERRORE` con il numero di righe; le righe di errore sono rosse;
+- in alto nella finestra la barra di avanzamento con il passo, le righe ricevute e l'ultima riga: se cambia, il codice sta procedendo;
+- una riga `RIEPILOGO` (passi riusciti e con errori) e una riga finale `ESITO`: verde OK, gialla ANNULLATA (nulla toccato), rossa ERRORE;
+- alla fine il log si apre da solo con il Blocco note; con `L` si riapre, con Invio si torna al menu.
+
+Il log della funzione contiene gli stessi passi e tutto l'output dei programmi richiamati. Il registro `20_LOG\NAVIGATORE_LOG.txt` riassume tutte le funzioni: una riga INIZIO e una FINE con l'esito. La `Z` scrive il log anche dentro `MSYS_NUOVA\20_LOG\RICOSTRUZIONE_LOG.txt`, dopo il clone della radice.
 
 **Dove sta il navigatore e cosa mostra**
 
@@ -361,12 +376,12 @@ Riferimento unico per l'uso del navigatore: in caso di dubbio si apre questa pag
 | | `C` collaudo | compila tutti i database su copie, controlla collegamenti, `PtrSafe`, riferimenti | **Access chiuso** | `MSYS_03_COLLAUDO`, `20_LOG\` |
 | **G** git collettivo | `T` stato | stato di ogni repository rispetto a GitHub | niente | niente |
 | | `P` pull | `git pull --ff-only` di ogni repository, con backup prima; mai forzato | niente | copie locali |
-| | `C` commit | commit locale dei repository con modifiche | il messaggio | repository locali |
-| | `U` push | invia su GitHub i repository con commit pendenti | `SI` | GitHub |
+| | `C` commit | anteprima dei repository con modifiche, poi commit locale | il messaggio, poi `SI` dopo l'anteprima | repository locali |
+| | `U` push | anteprima dei repository con commit pendenti, poi invio su GitHub | `SI` dopo l'anteprima | GitHub |
 | | `F` manifesti | manifest hash del codice puro | `CASA` o `UFFICIO` | `05_HASH\` |
 | **S** salvataggi | `T` tutti, `U` un progetto (es. `DF14`) | archivio 7z per progetto, metadati `.git`, manifest CASA; non cancella mai | **Access chiuso**, `SI` | `06_SALVATAGGI\`, `20_LOG\` |
 | **R** profili Windows Terminal | `A` aggiorna, `O` apri | aggiorna i profili ACCESS (backup di `settings.json` prima) o apre il profilo ACCESS MSYS | niente | `settings.json` di Windows Terminal |
-| **Z** ricostruzione da zero | | crea `MSYS_NUOVA` fuori dalla MSYS in uso e la riempie da GitHub (radice con il navigatore, master plan, tutti i repository della mappa, livelli). Dentro MSYS la crea nella cartella sopra (`PROGETTI_MDB\MSYS_NUOVA`), fuori accanto al navigatore. Non scrive mai nella MSYS in uso. Se `MSYS_NUOVA` è piena si ferma | `SI` | `MSYS_NUOVA\`, registro `MSYS_NUOVA\20_LOG\RICOSTRUZIONE_LOG.txt` |
+| **Z** ricostruzione da zero | | crea `MSYS_NUOVA` fuori dalla MSYS in uso e la riempie da GitHub (radice con il navigatore, master plan, tutti i repository della mappa, livelli). Dentro MSYS la crea nella cartella sopra (`PROGETTI_MDB\MSYS_NUOVA`), fuori accanto al navigatore. Non scrive mai nella MSYS in uso, tranne il suo log in `20_LOG`. Se `MSYS_NUOVA` è piena si ferma | `SI` | `MSYS_NUOVA\`, log in `20_LOG\NAVIGATORE\NAV_Z_RICOSTRUZIONE\` e `MSYS_NUOVA\20_LOG\RICOSTRUZIONE_LOG.txt` |
 | **A** aiuto | `G` apre questa guida nel browser, Invio torna | sintesi delle opzioni e delle sequenze casa/ufficio, con il rimando a questa guida per l'esame approfondito | niente | niente |
 | **0** esci | | chiude il navigatore | niente | registro |
 
@@ -377,6 +392,7 @@ Riferimento unico per l'uso del navigatore: in caso di dubbio si apre questa pag
 - **In ufficio:** solo `G` `T`, `G` `P` e `G` `F` con `UFFICIO`. Niente push e niente salvataggi di sviluppo (R7).
 - **Recovery, quando non funziona più nulla:** `Z`, poi i passi a mano della ricostruzione (sezione 4, "Ricostruzione da zero da GitHub").
 - **Dubbi sul menu:** `A` per la sintesi a schermo; da lì `G` apre questa pagina per l'esame approfondito.
+- **Qualcosa non è andato:** si apre il log indicato nella riga `Log:` sotto l'ESITO, oppure si cerca l'ultima riga FINE in `20_LOG\NAVIGATORE_LOG.txt`.
 
 ### Librerie di sistema (07_DLL)
 
@@ -404,6 +420,8 @@ Riferimento unico per l'uso del navigatore: in caso di dubbio si apre questa pag
 - **Commit automatici**: `S` committa ogni repository che ha modifiche, un commit per repository, con messaggio standard e la riga Co-Authored-By. Non si committa a mano codice o regole senza richiesta.
 - **Push manuale**: il push su GitHub si fa solo con `SI` (R9). Mai `--force`.
 - Prima di ogni modifica si controlla lo stato (`git status`) e si dice all'utente cosa cambia.
+- **Prima del PULL, il push.** A casa il comando 02 PULL non si lancia con commit non ancora su GitHub: il backup automatico li sposta nel ramo `backup_<data-ora>` e riporta `main` alla versione di GitHub (`reset --hard @{u}`). L'11/12/2026 è successo al navigatore unico: il lavoro non era perso, ma `main` era tornato alla versione vecchia. Prima si committa e si fa il push con `SI`, poi il pull.
+- **Recupero da un ramo `backup_`**: `main` si riporta sul ramo con `git merge --ff-only backup_<data-ora>` in ogni repository che lo ha; il commit finale "BACKUP automatico" si riporta a modifiche non committate (`git reset --soft HEAD~1`, poi `git reset`). Il PULL tiene solo gli ultimi 5 rami `backup_`: il recupero va fatto subito.
 
 ## 7. Allineamento dopo ogni modifica
 
@@ -732,6 +750,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [Esempio 1 - Query di selezione di servizio](#9-1-esempio-1-query-di-selezione-di-servizio) - paragrafo
 - [Esempio 2 - Form master con sottoform](#9-2-esempio-2-form-master-con-sottoform) - paragrafo
 - [Esempio 3 - Report con sotto-report](#9-3-esempio-3-report-con-sotto-report) - paragrafo
+- [esito](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 - [estrazione](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 
 **F**
@@ -763,6 +782,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [Lista di controllo prima di modificare un microprogetto](#lista-di-controllo-prima-di-modificare-un-microprogetto) - paragrafo
 - [livelli](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
 - [log](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [log delle funzioni](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 - [LongPtr](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
 
 **M**
@@ -830,6 +850,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [Regole generali R1–R9](#8-regole-generali-r1-r9) - sezione
 - [report](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
 - [ricostruzione](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [riga di stato](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 
 **S**
 - [S](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
