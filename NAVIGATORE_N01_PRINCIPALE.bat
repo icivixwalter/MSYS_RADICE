@@ -16,7 +16,7 @@ exit /b
 # ---------------------------------------------------------------------------
 $ErrorActionPreference = 'Continue'
 $env:GIT_TERMINAL_PROMPT = '0'
-$Versione = '2026.12.11-unico'
+$Versione = '2026.12.11-unico-b'
 $NavFile = $env:MSYS_NAV
 $Qui = Split-Path -Parent $NavFile
 $DEF = Join-Path $Qui '00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT'
@@ -262,11 +262,19 @@ function Ricostruisci-DaZero {
 
     if (-not (Test-Path -LiteralPath $dest)) { New-Item -ItemType Directory -Path $dest | Out-Null }
     $precLog = $script:LogFile
-    $script:LogFile = Join-Path $dest '20_LOG\RICOSTRUZIONE_LOG.txt'
-    Scrivi-Log 'INIZIO' ('Z in ' + $dest)
+    $script:LogFile = $null
     $esito = 0
+    # git clona solo in una cartella vuota: il registro si apre DOPO il clone della radice
+    Write-Host 'Clono MSYS_RADICE da GitHub ...'
     $out = (git clone --quiet $UrlRadice $dest 2>&1) -join ' '
-    if ($LASTEXITCODE -ne 0) { $esito = 1; Scrivi-Log 'ERRORE' ('clone radice: ' + $out); Write-Host ('ERRORE clone MSYS_RADICE: ' + $out) -ForegroundColor Red }
+    if ($LASTEXITCODE -ne 0) {
+        $esito = 1
+        Write-Host ('ERRORE clone MSYS_RADICE: ' + $out) -ForegroundColor Red
+    } else {
+        $script:LogFile = Join-Path $dest '20_LOG\RICOSTRUZIONE_LOG.txt'
+        Scrivi-Log 'INIZIO' ('Z in ' + $dest)
+        Scrivi-Log 'RADICE' 'MSYS_RADICE clonata'
+    }
     $defNuova = Join-Path $dest '00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT'
     if ($esito -eq 0) {
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $defNuova) | Out-Null

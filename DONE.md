@@ -6,7 +6,8 @@ Aggiornato: 2026-12-11
 
 ## ESEGUITE (DONE)
 
-- Navigatore unico: N02 accorpato in N01 (PowerShell dentro il `.bat`), voce `Z` che crea `MSYS_NUOVA` vuota e la riempie da GitHub, senza script separati. Eliminati: `08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat`, `NAVIGATORE_N01_PRINCIPALE.ps1`, `MSYS_SELETTORE.ps1`, `MSYS_RICOSTRUISCI_DA_ZERO.bat`, `STRUMENTI\COPIA_DA_GITHUB.ps1`; voce 04 tolta da `MSYS_COMANDI.txt`. Prova a casa: menu fuori e dentro MSYS con input simulato. **Non committato.**
+- Menu del master plan: tendina dei menu completi accanto al campo di ricerca (`STRUMENTI\menu_msys.py`, regola in sezione 5); prova in Edge senza finestra: 43 voci, scelta DF14, ricerca dentro il menu scelto, ritorno a tutti i menu. **Non committato.**
+- Navigatore unico: N02 accorpato in N01 (PowerShell dentro il `.bat`), voce `Z` che crea `MSYS_NUOVA` vuota e la riempie da GitHub, senza script separati. Eliminati: `08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat`, `NAVIGATORE_N01_PRINCIPALE.ps1`, `MSYS_SELETTORE.ps1`, `MSYS_RICOSTRUISCI_DA_ZERO.bat`, `STRUMENTI\COPIA_DA_GITHUB.ps1`; voce 04 tolta da `MSYS_COMANDI.txt`. Prova a casa: menu fuori e dentro MSYS con input simulato. Commit locali `b3b5bcd` (radice), `893e5bc` (master plan), `9eaa780` (`08_BAT`), non ancora pushati.
 - Navigatore PowerShell, passo 1 (menu C con selettore a frecce, voce L, avviso Git): commit locale `e8c1d17`.
 - Inventario librerie `07_DLL\LIBRERIE.txt`: pubblicato su GitHub, commit `061b0b8`.
 - Regole sulle librerie in CLAUDE.md, sezione 4, e master plan del livello `07_DLL`: commit `afc968e` (radice) e `63f63eb` (master plan).

@@ -10,9 +10,9 @@ Per trovare subito una regola: scrivi una delle parole della colonna **Parole ch
 | Argomento | Parole chiave | Sezione |
 |---|---|---|
 | Solo a 64 bit | 64 bit, PtrSafe, LongPtr, VBA7, Win64, 32 bit, collaudo | [1](#1-solo-a-64-bit) |
-| Nomi e struttura | nomi, schema, tabelle, Tbl, codici, DF, TB, UT, filtri, Description, 64 caratteri | [2](#2-nomi-codici-e-struttura) |
+| Nomi e struttura | nomi, schema, tabelle, Tbl, codici, DF, TB, UT, filtri, Description, 64 caratteri, quattro codici, albero, master, detail, Qry, estrazione | [2](#2-nomi-codici-e-struttura) |
 | Codice in testo e hash | hash, manifest, OBJECT, mdb, sublime, testo, fine riga | [3](#3-codice-in-testo-e-hash) |
-| Navigatore e salvataggi | navigatore, Z, MSYS2, salvataggi, S, cestino, Access chiuso, log, 20_LOG | [4](#4-navigatore-e-salvataggi) |
+| Navigatore e salvataggi | navigatore, Z, ricostruzione, recovery, MSYS_NUOVA, MSYS_OLD, salvataggi, S, cestino, Access chiuso, log, 20_LOG | [4](#4-navigatore-e-salvataggi) |
 | Master plan e file generati | master plan, genera_master_plan, html, generati, menu | [5](#5-master-plan-e-file-generati) |
 | Git | git, commit, push, pull, SI | [6](#6-git) |
 | Allineamento dopo ogni modifica | allinea, GitHub, salvataggi, hash, master plan, livelli | [7](#7-allineamento-dopo-ogni-modifica) |
@@ -149,6 +149,120 @@ Oggetti di servizio: T01SEL, T01FRM, T01RPT, T01MDL, T01CLS
 Codice puro in OBJECT\  ──►  hash di confronto in 05_HASH  ──►  GitHub
 ```
 
+### 2.6 Schema dei nomi v2 (proposta, da approvare)
+
+> **Stato: proposta dell'11/12/2026, non ancora in vigore.** Finché le decisioni aperte (2.6.8) non sono prese, vale lo schema della sezione 2.3. Quando la proposta è approvata, sostituisce la 2.3 e gli esempi della sezione 9.
+
+#### 2.6.1 I quattro codici
+
+`<PROGETTO>_<ARCHIVIO>_<TIPO>_<ALBERO>_<NOME>`
+
+| N. | Codice | Forma | Cosa dice | Esempi |
+|---|---|---|---|---|
+| 1 | **PROGETTO** | 3-4 lettere maiuscole | a quale progetto appartiene l'oggetto | `MSY` = MSYS, `LTT` = lotti, `LLPP` = lavori pubblici, `CDM` = condominio |
+| 2 | **ARCHIVIO** | 2 lettere + 2 cifre | da quale archivio prende i dati | `DF01` tabella di definizioni, `TB03` archivio di dati, `UT01` utilità |
+| 3 | **TIPO** | 3 lettere; le query 3 + 3 | che oggetto Access è | `Tbl`, `QrySlc`, `QryDlt`, `Frm`, `Rpt`, `Mdl`, `Cls` |
+| 4 | **ALBERO** | da 1 a 5 cifre, oppure `G` + 2 cifre | il posto nella gerarchia master/detail | `1` master, `11` detail, `111` sotto-detail; `G01` oggetto indipendente |
+| | NOME | maiuscolo, parole separate da `_` | cosa fa l'oggetto | `ARCHIVIO_GESTIONI` |
+
+Esempi: `LLPP_TB03_QrySlc_1_ARCHIVIO_GESTIONI` (36 caratteri), `LLPP_TB03_QryDlt_G01_CANCELLA_ARCHIVIO_GESTIONI` (47), `LLPP_TB03_Frm_121_RATE` (22), `LTT_TB01_Tbl01_ARCHIVIO_LOTTO` (29), `LLPP_DF02_Tbl01_TIPI_LAVORO` (27), `CDM_TB01_Tbl01_MASTRO` (21), `MSY_UT02_Cls_G01_FILE` (21).
+
+Le tabelle non hanno il codice ALBERO: al suo posto il TIPO porta il numero della tabella dentro l'archivio (`Tbl01`, `Tbl02`).
+
+#### 2.6.2 Codice TIPO
+
+| Codice | Oggetto Access |
+|---|---|
+| `Tbl<NN>` | tabella (numero della tabella nell'archivio) |
+| `QrySlc` | query di selezione |
+| `QryUpd` | query di aggiornamento |
+| `QryIns` | query di accodamento (inserimento) |
+| `QryDlt` | query di eliminazione |
+| `QryCrs` | query a campi incrociati |
+| `QryMkt` | query di creazione tabella |
+| `QryUni` | query di unione |
+| `QryPas` | query pass-through |
+| `Frm` | maschera (form) |
+| `Rpt` | report |
+| `Mdl` | modulo standard |
+| `Cls` | modulo di classe |
+| `Mcr` | macro |
+
+L'elenco è chiuso: un codice nuovo si aggiunge qui prima di usarlo. Access non distingue maiuscole e minuscole nei nomi: i codici devono differire per le lettere, non per le maiuscole.
+
+#### 2.6.3 Codice ALBERO: master e detail fino a 5 livelli
+
+Ogni cifra è un livello: il numero di cifre dice il livello, le cifre dicono la famiglia.
+
+```
+LLPP_TB03_Frm_1_GESTIONI             livello 1: master 1
+LLPP_TB03_Frm_11_ELENCO_LAVORI       livello 2: primo detail del master 1
+LLPP_TB03_Frm_12_PAGAMENTI           livello 2: secondo detail del master 1
+LLPP_TB03_Frm_121_RATE               livello 3: detail di 12
+LLPP_TB03_Frm_2_STAMPE               livello 1: master 2, famiglia separata
+```
+
+- Ogni gerarchia parte dal livello 1. Al massimo 9 master per tipo e archivio, 9 detail per ogni oggetto, 5 livelli.
+- Un oggetto senza gerarchia (query di servizio, moduli, classi) usa `G` + progressivo: `LLPP_TB03_QrySlc_G01_...`. Moduli e classi sono sempre `G`.
+- La query che alimenta una form o un report prende lo stesso codice ALBERO dell'oggetto che alimenta: così la famiglia `1` estrae insieme form, sottoform e le loro query.
+
+Perché non `01`, `02`: con due cifre progressive non si sa di quale master è figlio un detail, e due master della stessa tabella avrebbero lo stesso `01`. Con il codice ad albero il prefisso dice la famiglia.
+
+#### 2.6.4 Estrazione con i filtri di Access
+
+| Cosa estrarre | Filtro (`LIKE` di Access) |
+|---|---|
+| tutti gli oggetti dei lavori pubblici | `LLPP_*` |
+| tutto l'archivio TB03 | `LLPP_TB03_*` |
+| le query di selezione di TB03 | `LLPP_TB03_QrySlc_*` |
+| le query di eliminazione di TB03 | `LLPP_TB03_QryDlt_*` |
+| la famiglia del master 1, tutti i livelli | `LLPP_TB03_QrySlc_1*` |
+| solo il livello 1 e 2 della famiglia 1 | `LLPP_TB03_QrySlc_1_*` e `LLPP_TB03_QrySlc_1?_*` |
+| tutte le form master dei lavori pubblici | `LLPP_*_Frm_?_*` |
+| gli oggetti indipendenti di TB03 | `LLPP_TB03_*_G*` |
+
+Attenzione ai caratteri jolly: in Access con DAO (ANSI-89) i jolly sono `*` e `?`, e `_` è un carattere normale. Con ADO o in modalità ANSI-92 invece `_` e `%` sono jolly: lì il trattino basso si scrive `[_]`. Il servizio di estrazione deve quindi leggere i quattro codici dividendo il nome sul `_`, non solo con `LIKE`, anche perché un NOME può contenere cifre (per esempio `_12_MESI`).
+
+#### 2.6.5 Il limite dei 64 caratteri
+
+La parte fissa occupa al massimo 23 caratteri: PROGETTO 4 + ARCHIVIO 4 + TIPO 6 + ALBERO 5 + 4 separatori. Per il NOME restano 41 caratteri; si consiglia di stare entro 30. Il significato lungo va nella Description, obbligatoria per ogni oggetto.
+
+#### 2.6.6 Eccezioni
+
+- Nomi imposti da Access: le macro `AutoExec` e `AutoKeys`, la tabella `USysRibbons`. Restano come sono.
+- Access riserva i prefissi `MSys` e `USys` ai propri oggetti di sistema. I nuovi oggetti non iniziano con `Msys_`: le tabelle oggi chiamate `Msys_<MICRO>_Tbl<NN>` diventano `MSY_<MICRO>_Tbl<NN>`.
+- Le tabelle collegate hanno nel front-end lo stesso nome che hanno nel back-end.
+- Oggetti di prova: prefisso `ZZ_`, mai nella versione consegnata. Nessun oggetto `Copia di ...`.
+
+#### 2.6.7 Suggerimenti su aspetti che possono sfuggire
+
+1. **Correzione automatica dei nomi** (Opzioni, Database corrente): va disattivata prima di rinominare. Corregge solo una parte dei riferimenti e rallenta il database.
+2. **Riferimenti scritti come testo**: `DoCmd.OpenForm "..."`, `DLookup`, l'SQL dentro `RecordSource`, le macro, il `SourceObject` delle sottoform e dei sotto-report. Prima di rinominare si cercano nei file di `OBJECT\` e si registrano nella tabella di corrispondenza.
+3. **Controllo sottoform**: il controllo nella form master ha un nome diverso dalla form che contiene. Proposta: `Sfr_` + codice ALBERO (per esempio `Sfr_11`).
+4. **Codici in una tabella di definizione**: codici progetto, tipi e sottotipi stanno in una tabella `DF` (fonte unica), usata dal controllo dei nomi e dal servizio di estrazione.
+5. **Controllo automatico dei nomi nel collaudo** (`M` poi `C`): schema, lunghezza e Description; gli oggetti fuori regola compaiono in `MSYS_03_COLLAUDO`.
+6. **Numeri sempre a due cifre**: `TB03`, non `TB3`, così l'ordine alfabetico è anche l'ordine numerico.
+7. **Caratteri vietati**: niente spazi, accenti, `-`, `.`, `!`, `[`, `]`, `` ` ``. Il punto e il punto esclamativo Access non li accetta; il trattino obbliga alle parentesi quadre nell'SQL.
+8. **Nomi dei campi**: questa regola copre gli oggetti, non i campi delle tabelle. Una regola per i campi va decisa a parte.
+
+#### 2.6.8 Decisioni aperte (da prendere prima dell'approvazione)
+
+1. Codici progetto: `LLPP` e `CDM` (proposta) oppure `LLP` e `CND` (sezione 2.2)? Lunghezza libera 3-4 lettere o fissa?
+2. `TBxx` è l'archivio, cioè il database del microprogetto con più tabelle (`Tbl01`, `Tbl02`), oppure una sola tabella? Proposta: l'archivio.
+3. Codice ALBERO a una cifra per livello (`1`, `11`, `111`) al posto di `01`, `02`.
+4. Le tabelle passano da `Msys_` a `MSY_`.
+5. Elenco chiuso dei sottotipi di query (2.6.2).
+
+#### 2.6.9 Piano di programmazione
+
+1. Decisioni aperte (2.6.8): le prende l'utente.
+2. La 2.6 approvata sostituisce la 2.3; si aggiornano gli esempi della sezione 9 e il richiamo nel master plan (pagina Albero, livello 4).
+3. Tabella di definizione dei codici (progetto, tipo, sottotipo) in un microprogetto `DF`.
+4. Controllo dei nomi nel collaudo (schema, lunghezza, Description), con l'elenco degli oggetti fuori regola.
+5. Servizio di estrazione per codici (R8), in TB99 o TB30: legge i quattro codici e filtra.
+6. Strumento di rinomina con tabella di corrispondenza e prova a vuoto; prova pilota su `DF14`; gli altri oggetti si rinominano solo quando vengono toccati (2.3).
+7. Il master plan generato dei microprogetti mostra i quattro codici in colonne separate.
+
 ## 3. Codice in testo e hash
 
 - Ogni microprogetto conserva in `OBJECT\` (e sottocartelle) solo il codice in testo: `.cls`, `.bas`, `.frm`, `.md`, `.bat`, `.ps1`.
@@ -164,8 +278,16 @@ Codice puro in OBJECT\  ──►  hash di confronto in 05_HASH  ──►  GitH
 - Non si cancella mai. I salvataggi aggiungono archivi con progressivo; la vecchia cartella si manda nel cestino solo a mano.
 - Access chiuso prima di collaudo e salvataggi.
 - **Log nel livello 20.** I log del navigatore (`NAVIGATORE_N01_PRINCIPALE`, unico) e delle bat e degli script di servizio che lancia (collaudo, salvataggi, rigenerazione del master plan) vanno nella cartella `20_LOG\` della radice MSYS. Nessun log si scrive in `08_BAT\` né accanto ai bat. Il registro del navigatore è `20_LOG\NAVIGATORE_LOG.txt`: una riga per evento (avvio, voce, comando, fine, uscita), sempre in aggiunta, mai sovrascritto. I log non vanno su GitHub.
-- **Ricostruzione da GitHub, senza conflitti (voce `Z`, poi scambio).** Il navigatore ricostruisce tutta la cartella MSYS da GitHub in una cartella esterna `MSYS_NUOVA`, accanto a MSYS: clona la radice, il master plan e tutti i repository della mappa. La MSYS in uso non viene toccata. Lo scambio si fa solo se tutto è a posto: la MSYS in uso diventa `MSYS_OLD_<data-ora>` e `MSYS_NUOVA` diventa `MSYS`. Condizioni per lo scambio: (1) la ricostruzione finisce senza errori e i repository con `.git` sono quelli della mappa; (2) nessun repository di MSYS ha modifiche non committate né commit non ancora su GitHub, altrimenti lo scambio si rifiuta e il lavoro resta dov'è (prima `S`, poi `PUSH` con `SI`); (3) Access chiuso. Lo scambio non si fa da dentro MSYS: il navigatore si chiude e un passo esterno rinomina le due cartelle. Nessun archivio viene cancellato: `MSYS_OLD_<data-ora>` si manda nel cestino solo a mano. GitHub non ha database `.mdb`, `06_SALVATAGGI` né `20_LOG`: quei file restano in `MSYS_OLD_<data-ora>` e si copiano a mano nella nuova MSYS.
-- **Stato di attuazione:** la ricostruzione da zero è nella voce `Z` del navigatore unico (da provare in ufficio). Lo scambio e i suoi controlli sono da costruire (TODO, voce 2).
+- **Ricostruzione da zero da GitHub (recovery).** Serve quando in MSYS non funziona più nulla. Il navigatore non ricostruisce mai dentro la MSYS da cui è aperto, perché un file aperto non si può scaricare su se stesso: lavora fuori, su una cartella nuova, e lo scambio si fa a mano. Procedura:
+    1. copiare `NAVIGATORE_N01_PRINCIPALE.bat` in `C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\`, fuori da MSYS. Il navigatore è un file solo: basta copiare lui;
+    2. voce `Z` con `SI`: crea `PROGETTI_MDB\MSYS_NUOVA` (non deve esistere, oppure deve essere vuota) e la riempie da GitHub: radice con il navigatore, master plan, tutti i repository della mappa e i livelli;
+    3. a mano, con Access chiuso e nessuna finestra o terminale aperto dentro MSYS: rinominare `MSYS` in `MSYS_OLD`, poi `MSYS_NUOVA` in `MSYS`. Se `MSYS_OLD` esiste già da una prova precedente, prima va mandata nel cestino a mano;
+    4. copiare da `MSYS_OLD` i database `.mdb`, nelle stesse posizioni, e se servono `06_SALVATAGGI` e `20_LOG`: GitHub non li ha;
+    5. collaudo dal navigatore della nuova MSYS (`M` poi `C`): database e dipendenze si controllano nella posizione esatta `PROGETTI_MDB\MSYS`;
+    6. se tutto è a posto si continua con la nuova MSYS, e `MSYS_OLD` si manda nel cestino a mano solo quando si è sicuri. Se qualcosa non va: rinominare `MSYS` in `MSYS_FALLITA` e `MSYS_OLD` di nuovo in `MSYS`, e si continua con la vecchia. `MSYS_FALLITA` si manda nel cestino a mano.
+
+    Prima di ricostruire, il lavoro di casa deve essere su GitHub (`S`, poi push con `SI`): la `Z` porta solo quello che GitHub contiene.
+- **Stato di attuazione:** la voce `Z` è costruita nel navigatore unico. Lo scambio delle cartelle e la copia dei `.mdb` sono a mano (passi 3 e 4). Prova completa in ufficio da fare.
 - Il navigatore è descritto in dettaglio in [MSYS_06](MSYS_06_OPERAZIONI_COLLETTIVE.md) e nella sezione 00b del master plan.
 
 ### Stato del lavoro: ATTIVE, ESEGUITE (DONE), TODO
@@ -173,10 +295,11 @@ Codice puro in OBJECT\  ──►  hash di confronto in 05_HASH  ──►  GitH
 Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si aggiorna a ogni passo completato, ogni volta che un'attività cambia stato. Ogni voce ESEGUITA riporta il commit o lo stato di Git. Le stesse liste sono nei file della cartella MSYS: `TODO.md` (ATTIVE e TODO, il punto da cui riprendere) e `DONE.md` (ESEGUITE). I tre posti devono restare uguali, e a questi si aggiungono le pagine del master plan `MSYS_10_TODO.md` e `MSYS_11_DONE.md` (copie da rigenerare a ogni modifica, poi `genera_master_plan.py` e `menu_msys.py`). Il menu le mette in fondo, dopo i livelli. Se manca il ricordo di dove si era rimasti, si riprende da `TODO.md`.
 
 **ATTIVE (in corso)**
-- Prova in ufficio del navigatore unico: `NAVIGATORE_N01_PRINCIPALE.bat` fuori da MSYS (`PROGETTI_MDB`), voce `Z`, che crea `MSYS_NUOVA`; poi dentro `MSYS_NUOVA` le voci `L` e `C`. Esito da riportare a casa.
+- Prova in ufficio della ricostruzione da zero (CLAUDE.md, sezione 4, passi 1-6): navigatore in `PROGETTI_MDB`, voce `Z`, scambio `MSYS` -> `MSYS_OLD` e `MSYS_NUOVA` -> `MSYS`, copia dei `.mdb`, collaudo. Esito da riportare a casa.
 
 **ESEGUITE (DONE)**
-- Navigatore unico: N02 accorpato in N01 (PowerShell dentro il `.bat`), voce `Z` che crea `MSYS_NUOVA` vuota e la riempie da GitHub, senza script separati. Eliminati: `08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat`, `NAVIGATORE_N01_PRINCIPALE.ps1`, `MSYS_SELETTORE.ps1`, `MSYS_RICOSTRUISCI_DA_ZERO.bat`, `STRUMENTI\COPIA_DA_GITHUB.ps1`; voce 04 tolta da `MSYS_COMANDI.txt`. Prova a casa: menu fuori e dentro MSYS con input simulato. **Non committato.**
+- Menu del master plan: tendina dei menu completi accanto al campo di ricerca (`STRUMENTI\menu_msys.py`, regola in sezione 5); prova in Edge senza finestra: 43 voci, scelta DF14, ricerca dentro il menu scelto, ritorno a tutti i menu. **Non committato.**
+- Navigatore unico: N02 accorpato in N01 (PowerShell dentro il `.bat`), voce `Z` che crea `MSYS_NUOVA` vuota e la riempie da GitHub, senza script separati. Eliminati: `08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat`, `NAVIGATORE_N01_PRINCIPALE.ps1`, `MSYS_SELETTORE.ps1`, `MSYS_RICOSTRUISCI_DA_ZERO.bat`, `STRUMENTI\COPIA_DA_GITHUB.ps1`; voce 04 tolta da `MSYS_COMANDI.txt`. Prova a casa: menu fuori e dentro MSYS con input simulato. Commit locali `b3b5bcd` (radice), `893e5bc` (master plan), `9eaa780` (`08_BAT`), non ancora pushati.
 - Navigatore PowerShell, passo 1 (menu C con selettore a frecce, voce L, avviso Git): commit locale `e8c1d17`.
 - Inventario librerie `07_DLL\LIBRERIE.txt`: pubblicato su GitHub, commit `061b0b8`.
 - Regole sulle librerie in CLAUDE.md, sezione 4, e master plan del livello `07_DLL`: commit `afc968e` (radice) e `63f63eb` (master plan).
@@ -189,8 +312,8 @@ Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si a
 
 **TODO (in ordine)**
 
-1. Commit locale del navigatore unico e delle eliminazioni (radice, master plan, `08_BAT`) dopo la prova in ufficio; push su GitHub solo con `SI`.
-2. Scambio MSYS con la copia da GitHub (regola in CLAUDE.md, sezione 4): da costruire, con i controlli prima dello scambio e la rinomina `MSYS_OLD_<data-ora>` e `MSYS_NUOVA` -> `MSYS`.
+1. Commit della correzione della voce `Z` (registro aperto dopo il clone della radice) e della nuova regola di ricostruzione; prova reale della `Z` a casa in una cartella di prova; poi push su GitHub dei commit con `SI`.
+2. Valutare una voce del navigatore che copia i `.mdb` da `MSYS_OLD` nella nuova MSYS (stessi percorsi, senza sovrascrivere), per il passo 4 della ricostruzione.
 3. Verifica dei collegamenti con la tabella numerata (primo passo proposto: solo verifica, senza ricostruzione automatica).
 4. Scrivere `07_DLL\RIPARA_LIBRERIE.bat`, in modalità di controllo per default.
 5. Riparare il riferimento rotto `dao360.dll` e verificare le 8 librerie `DA_VERIFICARE`.
@@ -199,6 +322,7 @@ Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si a
 8. Aggiungere al navigatore la voce di controllo librerie (ancora mancante).
 9. Decidere se tenere `MSYS_GESTIONE_ATTIVITA - Copia.bat` nella cartella MSYS (copia di prova, da cancellare a mano se non serve).
 10. Verificare che ogni menu master e sottomenu di progetto sia nella mappa dei microprogetti (sezione 04 del master plan) e quindi nel menu `MSYS_MENU.js`; provare il campo di ricerca del menu.
+11. Schema dei nomi v2 (CLAUDE.md, sezione 2.6): decidere i punti aperti della 2.6.8, poi approvare e seguire il piano della 2.6.9.
 
 ### Navigatori: regole (da rispettare a ogni modifica o nuovo progetto)
 
@@ -223,7 +347,7 @@ Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si a
 
 ## 5. Master plan e file generati
 
-- **Menu master e sottomenu di tutti i progetti**: un solo elenco navigabile, il menu ad albero `MASTER_PLAN\MSYS_MENU.js`, generato da `STRUMENTI\menu_msys.py`. Deve restare filtrabile (campo di ricerca) e navigabile (rami aperti e chiusi). Non si copia il menu dentro le singole pagine.
+- **Menu master e sottomenu di tutti i progetti**: un solo elenco navigabile, il menu ad albero `MASTER_PLAN\MSYS_MENU.js`, generato da `STRUMENTI\menu_msys.py`. Deve restare filtrabile e navigabile (rami aperti e chiusi). In alto ha due strumenti che lavorano insieme: il **campo di ricerca** per parti di parola e il **menu a tendina** dei menu completi (ogni ramo principale e ogni microprogetto dei livelli). La tendina mostra un solo menu, la ricerca filtra dentro quel menu, e "Tutti i menu" ripristina tutto. La scelta resta salvata nel browser. Non si copia il menu dentro le singole pagine.
 - Ogni menu di progetto compare nella mappa dei microprogetti (sezione 04 del master plan, con codice e compito): un menu che non è nella mappa non entra nell'albero.
 - Dopo ogni modifica di menu o pagina si rigenerano nell'ordine `genera_master_plan.py`, poi `menu_msys.py`.
 
@@ -498,6 +622,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
     - [2.3 Schema del nome](#2-3-schema-del-nome)
     - [2.4 Tabelle](#2-4-tabelle)
     - [2.5 Flusso di lavoro](#2-5-flusso-di-lavoro)
+    - [2.6 Schema dei nomi v2 (proposta, da approvare)](#2-6-schema-dei-nomi-v2-proposta-da-approvare)
 - **[3. Codice in testo e hash](#3-codice-in-testo-e-hash)**
 - **[4. Navigatore e salvataggi](#4-navigatore-e-salvataggi)**
     - [Stato del lavoro: ATTIVE, ESEGUITE (DONE), TODO](#stato-del-lavoro-attive-eseguite-done-todo)
@@ -535,6 +660,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 **A**
 - [AA_SALVATAGGI](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
 - [Access chiuso](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [albero](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 - [alfabetico](#11-indice-delle-regole-generato) - parola chiave, sezione: Indice finale
 - [allinea](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
 - [Allineamento dopo ogni modifica](#7-allineamento-dopo-ogni-modifica) - sezione
@@ -548,6 +674,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 
 **D**
 - [Description](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [detail](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 - [DF](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 - [DF14](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
 - [dipendenze](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
@@ -558,6 +685,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [Esempio 1 - Query di selezione di servizio](#9-1-esempio-1-query-di-selezione-di-servizio) - paragrafo
 - [Esempio 2 - Form master con sottoform](#9-2-esempio-2-form-master-con-sottoform) - paragrafo
 - [Esempio 3 - Report con sotto-report](#9-3-esempio-3-report-con-sotto-report) - paragrafo
+- [estrazione](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 
 **F**
 - [filtri](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
@@ -568,7 +696,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 **G**
 - [genera_master_plan](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
 - [generati](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
-- [Git](#6-git) - sezione
+- [git](#6-git) - parola chiave, sezione: Git
 - [GitHub](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
 - [gitignore](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
 
@@ -590,13 +718,15 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 
 **M**
 - [manifest](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
+- [master](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 - [master plan](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
 - [master plan](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
 - [Master plan e file generati](#5-master-plan-e-file-generati) - sezione
 - [mdb](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
 - [menu](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
 - [metadati](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
-- [MSYS2](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [MSYS_NUOVA](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [MSYS_OLD](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
 
 **N**
 - [navigatore](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
@@ -617,6 +747,8 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [push](#6-git) - parola chiave, sezione: Git
 
 **Q**
+- [Qry](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [quattro codici](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 - [query](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
 
 **R**
@@ -638,9 +770,11 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [R8 Servizi tra microprogetti](#r8-servizi-tra-microprogetti) - paragrafo
 - [R9](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
 - [R9 Operazioni collettive](#r9-operazioni-collettive) - paragrafo
+- [recovery](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
 - [Regole d'oro](#2-1-regole-d-oro) - paragrafo
 - [Regole generali R1–R9](#8-regole-generali-r1-r9) - sezione
 - [report](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
+- [ricostruzione](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
 
 **S**
 - [S](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
@@ -648,6 +782,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [salvataggi](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
 - [Salvataggi di .git e .gitignore](#10-salvataggi-di-git-e-gitignore) - sezione
 - [schema](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
+- [Schema dei nomi v2 (proposta, da approvare)](#2-6-schema-dei-nomi-v2-proposta-da-approvare) - paragrafo
 - [Schema del nome](#2-3-schema-del-nome) - paragrafo
 - [servizi](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
 - [SI](#6-git) - parola chiave, sezione: Git
