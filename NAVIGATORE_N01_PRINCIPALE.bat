@@ -11,12 +11,15 @@ exit /b
 # NAVIGATORE MSYS - UNICO. Questo file (.bat) contiene anche il PowerShell: non servono altri file.
 # Dentro MSYS: menu completo (C L M G S R Z A 0).
 # Fuori da MSYS (per esempio in PROGETTI_MDB): solo Z (ricostruzione da zero) e A.
-# Z crea MSYS_NUOVA vuota accanto al navigatore e la riempie da GitHub (MSYS_RADICE, master plan,
-# poi RICOSTRUISCI_LIVELLI.ps1 che clona tutti i repository della mappa). Non tocca nessuna MSYS.
+# Z crea MSYS_NUOVA FUORI dalla MSYS in uso e la riempie da GitHub (MSYS_RADICE, master plan,
+# poi RICOSTRUISCI_LIVELLI.ps1 che clona tutti i repository della mappa). Non scrive mai dentro la MSYS
+# da cui parte: funziona anche con il navigatore dentro MSYS, senza conflitti.
+#   navigatore dentro MSYS  -> MSYS_NUOVA nella cartella sopra (es. PROGETTI_MDB\MSYS_NUOVA)
+#   navigatore fuori MSYS   -> MSYS_NUOVA accanto al navigatore
 # ---------------------------------------------------------------------------
 $ErrorActionPreference = 'Continue'
 $env:GIT_TERMINAL_PROMPT = '0'
-$Versione = '2026.12.11-unico-b'
+$Versione = '2026.12.11-unico-d'
 $NavFile = $env:MSYS_NAV
 $Qui = Split-Path -Parent $NavFile
 $DEF = Join-Path $Qui '00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT'
@@ -237,12 +240,9 @@ function Menu-Profili {
 function Ricostruisci-DaZero {
     Clear-Host
     Write-Host '*** Z  RICOSTRUZIONE DA ZERO DA GITHUB' -ForegroundColor Cyan
-    if ($DentroMsys) {
-        Write-Host 'Z non parte da dentro una MSYS: crea la cartella accanto al navigatore.' -ForegroundColor Yellow
-        Write-Host 'Sposta NAVIGATORE_N01_PRINCIPALE.bat in PROGETTI_MDB (fuori da MSYS) e lancialo da li''.'
-        Pausa; return
-    }
-    $dest = Join-Path $Qui $NomeNuova
+    # la nuova cartella sta sempre FUORI dalla MSYS in uso: dentro MSYS si sale di una cartella
+    if ($DentroMsys) { $base = Split-Path -Parent $Qui } else { $base = $Qui }
+    $dest = Join-Path $base $NomeNuova
     if ((Test-Path -LiteralPath $dest) -and @(Get-ChildItem -LiteralPath $dest -Force).Count -gt 0) {
         Write-Host ($dest + ' esiste ed e'' piena.') -ForegroundColor Yellow
         Write-Host 'Z non cancella e non sovrascrive nulla. Mandala nel cestino a mano, poi lancia di nuovo Z.'
@@ -255,7 +255,7 @@ function Ricostruisci-DaZero {
     Write-Host '  3. clona da GitHub MSys_DEF_MSYS_PROJECT (master plan e STRUMENTI)'
     Write-Host '  4. lancia RICOSTRUISCI_LIVELLI.ps1: clona o aggiorna tutti i repository della mappa e crea i livelli'
     Write-Host 'NON TORNA DA GITHUB: database .mdb, 06_SALVATAGGI, 20_LOG (copiali a mano dalla vecchia MSYS).'
-    Write-Host 'La MSYS in uso non viene toccata. Nulla viene cancellato o sovrascritto.'
+    Write-Host ('La MSYS in uso (' + $Qui + ') non viene toccata. Nulla viene cancellato o sovrascritto.')
     Write-Host ''
     $c = Read-Host ('Per creare ' + $NomeNuova + ' digita SI (altro = annulla)')
     if ($c -ne 'SI') { Write-Host 'Annullato, nulla e'' stato toccato.'; Pausa; return }
@@ -301,23 +301,36 @@ function Ricostruisci-DaZero {
 }
 
 function Mostra-Aiuto {
-    Clear-Host
-    Write-Host '==================== AIUTO - NAVIGATORE MSYS UNICO ====================' -ForegroundColor Cyan
-    Write-Host ''
-    Write-Host '  C  comandi da MSYS_COMANDI.txt (frecce, Invio esegue, Esc annulla)'
-    Write-Host '  L  elenco dei comandi'
-    Write-Host '  M  master plan: A apri, R rigenera generale e menu, M microprogetti, C collaudo'
-    Write-Host '  G  git: T stato, P pull, C commit, U push, F manifesti hash'
-    Write-Host '  S  salvataggi 7z: T tutti, U un progetto (Access chiuso, chiede SI)'
-    Write-Host '  R  profili Windows Terminal: A aggiorna, O apri profilo ACCESS MSYS'
-    Write-Host '  Z  ricostruzione da zero: crea MSYS_NUOVA vuota accanto al navigatore e la riempie da GitHub'
-    Write-Host '     (lancia Z da fuori MSYS, per esempio da PROGETTI_MDB)'
-    Write-Host '  0  esci'
-    Write-Host ''
-    Write-Host 'Ogni voce torna al menu principale con Invio. Le voci che modificano file chiedono SI.'
-    Write-Host 'Dopo un pull, riapri il navigatore: l''avviso in alto dice se non corrisponde a GitHub.'
-    Write-Host '=======================================================================' -ForegroundColor Cyan
-    Pausa
+    $guida = Join-Path $DEF 'MASTER_PLAN\MSYS_00_CLAUDE_REGOLE.html'
+    while ($true) {
+        Clear-Host
+        Write-Host '==================== AIUTO - NAVIGATORE MSYS UNICO ====================' -ForegroundColor Cyan
+        Write-Host ''
+        Write-Host '  C  comandi da MSYS_COMANDI.txt: frecce, Invio esegue, Esc annulla (01 stato, 02 pull, 03 push)'
+        Write-Host '  L  elenco dei comandi di MSYS_COMANDI.txt'
+        Write-Host '  M  master plan: A apri, R rigenera generale e menu, M microprogetti, C collaudo (Access chiuso)'
+        Write-Host '  G  git: T stato, P pull, C commit locale, U push (chiede SI), F manifesti CASA o UFFICIO'
+        Write-Host '  S  salvataggi 7z: T tutti, U un progetto (Access chiuso, chiede SI)'
+        Write-Host '  R  profili Windows Terminal: A aggiorna, O apri profilo ACCESS MSYS'
+        Write-Host '  Z  ricostruzione da zero: crea MSYS_NUOVA fuori dalla MSYS in uso e la riempie da GitHub'
+        Write-Host '     (dentro MSYS: nella cartella sopra, es. PROGETTI_MDB; fuori: accanto al navigatore)'
+        Write-Host '  0  esci'
+        Write-Host ''
+        Write-Host 'A casa:     inizio G-T, G-P;  fine M-C, G-F CASA, S-T, G-U con SI.'
+        Write-Host 'In ufficio: solo G-T, G-P, G-F UFFICIO. Niente push e niente salvataggi.'
+        Write-Host 'Ogni voce torna al menu con Invio. Le voci che modificano file chiedono SI.'
+        Write-Host ''
+        Write-Host 'ESAME APPROFONDITO: master plan html, menu REGOLE DI PROGRAMMAZIONE,' -ForegroundColor Yellow
+        Write-Host '  voce "NAVIGATORE PRINCIPALE: opzioni e uso" (CLAUDE.md, sezione 4).' -ForegroundColor Yellow
+        Write-Host '=======================================================================' -ForegroundColor Cyan
+        if ($DentroMsys -and (Test-Path -LiteralPath $guida)) {
+            $s = (Read-Host 'G = apri la guida completa nel browser, Invio = torna al menu').Trim().ToUpper()
+            if ($s -eq 'G') { Start-Process $guida; Scrivi-Log 'GUIDA' 'aperta la guida del navigatore nel master plan'; continue }
+        } else {
+            Read-Host 'Invio = torna al menu (fuori da MSYS la guida si apre dal master plan della MSYS)' | Out-Null
+        }
+        return
+    }
 }
 
 # ---- ciclo principale
@@ -335,8 +348,8 @@ while ($true) {
         Write-Host '  M  MASTER PLAN                  G  GIT COLLETTIVO'
         Write-Host '  S  SALVATAGGI 7z                R  PROFILI WINDOWS TERMINAL'
     }
-    Write-Host ('  Z  RICOSTRUZIONE DA ZERO: crea ' + $NomeNuova + ' vuota e la riempie da GitHub')
-    Write-Host '  A  AIUTO'
+    Write-Host ('  Z  RICOSTRUZIONE DA ZERO: crea ' + $NomeNuova + ' fuori da MSYS e la riempie da GitHub')
+    Write-Host '  A  AIUTO (sintesi; guida completa nel master plan)'
     Write-Host '  0  ESCI'
     Write-Host '************************************************************'
     $s = (Read-Host 'Scelta').Trim().ToUpper()

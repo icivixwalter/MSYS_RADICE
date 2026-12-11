@@ -12,6 +12,7 @@ Per trovare subito una regola: scrivi una delle parole della colonna **Parole ch
 | Solo a 64 bit | 64 bit, PtrSafe, LongPtr, VBA7, Win64, 32 bit, collaudo | [1](#1-solo-a-64-bit) |
 | Nomi e struttura | nomi, schema, tabelle, Tbl, codici, DF, TB, UT, filtri, Description, 64 caratteri, quattro codici, albero, master, detail, Qry, estrazione | [2](#2-nomi-codici-e-struttura) |
 | Codice in testo e hash | hash, manifest, OBJECT, mdb, sublime, testo, fine riga | [3](#3-codice-in-testo-e-hash) |
+| Navigatore principale: opzioni e uso | navigatore principale, opzioni, voci, menu del navigatore, C, L, M, G, S, R, A, uso, ufficio, casa | [4](#navigatore-principale-opzioni-e-uso) |
 | Navigatore e salvataggi | navigatore, Z, ricostruzione, recovery, MSYS_NUOVA, MSYS_OLD, salvataggi, S, cestino, Access chiuso, log, 20_LOG | [4](#4-navigatore-e-salvataggi) |
 | Master plan e file generati | master plan, genera_master_plan, html, generati, menu | [5](#5-master-plan-e-file-generati) |
 | Git | git, commit, push, pull, SI | [6](#6-git) |
@@ -274,12 +275,12 @@ La parte fissa occupa al massimo 23 caratteri: PROGETTO 4 + ARCHIVIO 4 + TIPO 6 
 
 ## 4. Navigatore e salvataggi
 
-- La voce `Z` del navigatore unico (`NAVIGATORE_N01_PRINCIPALE.bat`, radice MSYS) crea `MSYS_NUOVA` vuota accanto al navigatore e la riempie da GitHub: clona `MSYS_RADICE`, poi `MSys_DEF_MSYS_PROJECT`, poi lancia `STRUMENTI\RICOSTRUISCI_LIVELLI.ps1`, che clona tutti i repository della mappa. Va lanciata da fuori MSYS (per esempio da `PROGETTI_MDB`). Se `MSYS_NUOVA` esiste ed è piena si rifiuta e non tocca nulla. Non rinomina e non cancella nulla.
+- La voce `Z` del navigatore unico (`NAVIGATORE_N01_PRINCIPALE.bat`, radice MSYS) crea `MSYS_NUOVA` fuori dalla MSYS in uso e la riempie da GitHub: clona `MSYS_RADICE`, poi `MSys_DEF_MSYS_PROJECT`, poi lancia `STRUMENTI\RICOSTRUISCI_LIVELLI.ps1`, che clona tutti i repository della mappa. Funziona da dentro MSYS, senza blocchi: crea `MSYS_NUOVA` nella cartella sopra (`PROGETTI_MDB\MSYS_NUOVA`) e non scrive mai dentro la MSYS da cui parte. Da fuori MSYS crea `MSYS_NUOVA` accanto al navigatore. Se `MSYS_NUOVA` esiste ed è piena si rifiuta e non tocca nulla. Non rinomina e non cancella nulla.
 - Non si cancella mai. I salvataggi aggiungono archivi con progressivo; la vecchia cartella si manda nel cestino solo a mano.
 - Access chiuso prima di collaudo e salvataggi.
 - **Log nel livello 20.** I log del navigatore (`NAVIGATORE_N01_PRINCIPALE`, unico) e delle bat e degli script di servizio che lancia (collaudo, salvataggi, rigenerazione del master plan) vanno nella cartella `20_LOG\` della radice MSYS. Nessun log si scrive in `08_BAT\` né accanto ai bat. Il registro del navigatore è `20_LOG\NAVIGATORE_LOG.txt`: una riga per evento (avvio, voce, comando, fine, uscita), sempre in aggiunta, mai sovrascritto. I log non vanno su GitHub.
 - **Ricostruzione da zero da GitHub (recovery).** Serve quando in MSYS non funziona più nulla. Il navigatore non ricostruisce mai dentro la MSYS da cui è aperto, perché un file aperto non si può scaricare su se stesso: lavora fuori, su una cartella nuova, e lo scambio si fa a mano. Procedura:
-    1. copiare `NAVIGATORE_N01_PRINCIPALE.bat` in `C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\`, fuori da MSYS. Il navigatore è un file solo: basta copiare lui;
+    1. avviare il navigatore. Quello dentro MSYS va bene. Se la MSYS in uso non funziona più o manca, si copia il solo `NAVIGATORE_N01_PRINCIPALE.bat` in `C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\` e si avvia da lì: è un file solo;
     2. voce `Z` con `SI`: crea `PROGETTI_MDB\MSYS_NUOVA` (non deve esistere, oppure deve essere vuota) e la riempie da GitHub: radice con il navigatore, master plan, tutti i repository della mappa e i livelli;
     3. a mano, con Access chiuso e nessuna finestra o terminale aperto dentro MSYS: rinominare `MSYS` in `MSYS_OLD`, poi `MSYS_NUOVA` in `MSYS`. Se `MSYS_OLD` esiste già da una prova precedente, prima va mandata nel cestino a mano;
     4. copiare da `MSYS_OLD` i database `.mdb`, nelle stesse posizioni, e se servono `06_SALVATAGGI` e `20_LOG`: GitHub non li ha;
@@ -329,11 +330,53 @@ Regola: questa lista si legge per prima cosa all'inizio di ogni sessione, e si a
 - C'è **un solo navigatore**: `NAVIGATORE_N01_PRINCIPALE.bat` (radice MSYS). Il PowerShell sta dentro lo stesso file `.bat`: non servono altri `.ps1` per il navigatore. Il vecchio servizio `08_BAT\NAVIGATORE_N02_DI_SERVIZIO.bat` è eliminato: le sue voci sono nel principale.
 - Dentro MSYS il menu è completo: `C` comandi da `MSYS_COMANDI.txt` (selettore con le frecce), `L` elenco comandi, `M` master plan, `G` git collettivo, `S` salvataggi, `R` profili Windows Terminal, `Z` ricostruzione da zero, `A` aiuto, `0` esci.
 - Fuori da MSYS (per esempio in `PROGETTI_MDB`) il navigatore offre solo `Z` e `A`: serve a ricostruire una MSYS da zero senza nessuna cartella già pronta.
-- `Z` crea `MSYS_NUOVA` vuota accanto al navigatore e la riempie da GitHub. Se `MSYS_NUOVA` esiste ed è piena, si rifiuta e non tocca nulla.
+- `Z` crea `MSYS_NUOVA` fuori dalla MSYS in uso e la riempie da GitHub: dentro MSYS nella cartella sopra (`PROGETTI_MDB`), fuori accanto al navigatore. Funziona anche dentro MSYS, senza blocchi. Se `MSYS_NUOVA` non esiste la crea, se è vuota la usa, se è piena si ferma e non tocca nulla.
 - **Ogni voce torna al menu principale**: al termine di un'azione, con Invio o con `0`. Nessuna schermata lascia l'utente bloccato.
 - I comandi che modificano file (CONFERMA = `S` in `MSYS_COMANDI.txt`, oppure le voci del menu che chiedono SI) chiedono di digitare SI prima di eseguire. Un comando nuovo va aggiunto al file con ID, menu, comando, significato e conferma.
 - L'intestazione del navigatore segnala con un avviso il file che non corrisponde a GitHub. Prima di una release si committa o si ripristina.
 - Ogni voce nuova o cambiata si descrive nel master plan generale (pagina `MSYS_06_OPERAZIONI_COLLETTIVE`) nello stesso commit, con la regola R9.
+
+### NAVIGATORE PRINCIPALE: opzioni e uso
+
+Riferimento unico per l'uso del navigatore: in caso di dubbio si apre questa pagina nel master plan (menu **REGOLE DI PROGRAMMAZIONE**, oppure ricerca `navigatore`). Se il navigatore cambia, questa voce si aggiorna nello stesso commit.
+
+**Avvio.** Doppio clic su `NAVIGATORE_N01_PRINCIPALE.bat`, nella radice MSYS. In alto compaiono la versione, la cartella e, in giallo, un avviso se il file non corrisponde a GitHub. Ogni opzione torna al menu con Invio o con `0`. Ogni scelta va nel registro `20_LOG\NAVIGATORE_LOG.txt`.
+
+**Dove sta il navigatore e cosa mostra**
+
+| Posizione | Opzioni disponibili | Uso |
+|---|---|---|
+| dentro MSYS (radice) | tutte: `C` `L` `M` `G` `S` `R` `Z` `A` `0` | uso di ogni giorno |
+| fuori da MSYS (per esempio `PROGETTI_MDB`) | solo `Z` `A` `0` | recovery, quando la MSYS in uso non funziona più o manca |
+
+**Le opzioni**
+
+| Opzione | Sotto-opzioni | Cosa fa | Chiede | Scrive in |
+|---|---|---|---|---|
+| **C** comandi da file | frecce su/giù, Invio esegue, Esc annulla | esegue un comando di `MSYS_COMANDI.txt`: `01` stato, `02` pull, `03` push | `SI` per i comandi con conferma `S` (push) | dipende dal comando |
+| **L** elenco comandi | Invio torna | mostra i comandi di `MSYS_COMANDI.txt` e il comando che esegue ciascuno | niente | niente |
+| **M** master plan | `A` apri | apre il master plan generale | niente | niente |
+| | `R` rigenera | rigenera pagine e menu del master plan generale (`genera_master_plan.py`, `menu_msys.py`), poi lo apre | niente | `MASTER_PLAN\` |
+| | `M` microprogetti | rigenera la sezione generata del master plan di ogni microprogetto | niente | master plan dei microprogetti |
+| | `C` collaudo | compila tutti i database su copie, controlla collegamenti, `PtrSafe`, riferimenti | **Access chiuso** | `MSYS_03_COLLAUDO`, `20_LOG\` |
+| **G** git collettivo | `T` stato | stato di ogni repository rispetto a GitHub | niente | niente |
+| | `P` pull | `git pull --ff-only` di ogni repository, con backup prima; mai forzato | niente | copie locali |
+| | `C` commit | commit locale dei repository con modifiche | il messaggio | repository locali |
+| | `U` push | invia su GitHub i repository con commit pendenti | `SI` | GitHub |
+| | `F` manifesti | manifest hash del codice puro | `CASA` o `UFFICIO` | `05_HASH\` |
+| **S** salvataggi | `T` tutti, `U` un progetto (es. `DF14`) | archivio 7z per progetto, metadati `.git`, manifest CASA; non cancella mai | **Access chiuso**, `SI` | `06_SALVATAGGI\`, `20_LOG\` |
+| **R** profili Windows Terminal | `A` aggiorna, `O` apri | aggiorna i profili ACCESS (backup di `settings.json` prima) o apre il profilo ACCESS MSYS | niente | `settings.json` di Windows Terminal |
+| **Z** ricostruzione da zero | | crea `MSYS_NUOVA` fuori dalla MSYS in uso e la riempie da GitHub (radice con il navigatore, master plan, tutti i repository della mappa, livelli). Dentro MSYS la crea nella cartella sopra (`PROGETTI_MDB\MSYS_NUOVA`), fuori accanto al navigatore. Non scrive mai nella MSYS in uso. Se `MSYS_NUOVA` è piena si ferma | `SI` | `MSYS_NUOVA\`, registro `MSYS_NUOVA\20_LOG\RICOSTRUZIONE_LOG.txt` |
+| **A** aiuto | `G` apre questa guida nel browser, Invio torna | sintesi delle opzioni e delle sequenze casa/ufficio, con il rimando a questa guida per l'esame approfondito | niente | niente |
+| **0** esci | | chiude il navigatore | niente | registro |
+
+**Quando usarle**
+
+- **A casa, inizio lavoro:** `G` `T` (stato), poi `G` `P` (pull).
+- **A casa, fine lavoro:** `M` `M` se sono cambiati oggetti di un microprogetto; `M` `C` collaudo; `G` `F` con `CASA`; `S` `T` salvataggi; `G` `U` push con `SI`.
+- **In ufficio:** solo `G` `T`, `G` `P` e `G` `F` con `UFFICIO`. Niente push e niente salvataggi di sviluppo (R7).
+- **Recovery, quando non funziona più nulla:** `Z`, poi i passi a mano della ricostruzione (sezione 4, "Ricostruzione da zero da GitHub").
+- **Dubbi sul menu:** `A` per la sintesi a schermo; da lì `G` apre questa pagina per l'esame approfondito.
 
 ### Librerie di sistema (07_DLL)
 
@@ -627,6 +670,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - **[4. Navigatore e salvataggi](#4-navigatore-e-salvataggi)**
     - [Stato del lavoro: ATTIVE, ESEGUITE (DONE), TODO](#stato-del-lavoro-attive-eseguite-done-todo)
     - [Navigatori: regole (da rispettare a ogni modifica o nuovo progetto)](#navigatori-regole-da-rispettare-a-ogni-modifica-o-nuovo-progetto)
+    - [NAVIGATORE PRINCIPALE: opzioni e uso](#navigatore-principale-opzioni-e-uso)
     - [Librerie di sistema (07_DLL)](#librerie-di-sistema-07-dll)
 - **[5. Master plan e file generati](#5-master-plan-e-file-generati)**
 - **[6. Git](#6-git)**
@@ -658,6 +702,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [64 caratteri](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 
 **A**
+- [A](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 - [AA_SALVATAGGI](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
 - [Access chiuso](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
 - [albero](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
@@ -666,6 +711,8 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [Allineamento dopo ogni modifica](#7-allineamento-dopo-ogni-modifica) - sezione
 
 **C**
+- [C](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
+- [casa](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 - [cestino](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
 - [Codice in testo e hash](#3-codice-in-testo-e-hash) - sezione
 - [codici](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
@@ -694,6 +741,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [form](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
 
 **G**
+- [G](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 - [genera_master_plan](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
 - [generati](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
 - [git](#6-git) - parola chiave, sezione: Git
@@ -710,6 +758,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [Indice e parole chiave](#0-indice-e-parole-chiave) - sezione
 
 **L**
+- [L](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 - [Librerie di sistema (07_DLL)](#librerie-di-sistema-07-dll) - paragrafo
 - [Lista di controllo prima di modificare un microprogetto](#lista-di-controllo-prima-di-modificare-un-microprogetto) - paragrafo
 - [livelli](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
@@ -717,6 +766,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [LongPtr](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
 
 **M**
+- [M](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 - [manifest](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
 - [master](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 - [master plan](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
@@ -724,6 +774,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [Master plan e file generati](#5-master-plan-e-file-generati) - sezione
 - [mdb](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
 - [menu](#5-master-plan-e-file-generati) - parola chiave, sezione: Master plan e file generati
+- [menu del navigatore](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 - [metadati](#10-salvataggi-di-git-e-gitignore) - parola chiave, sezione: Salvataggi di .git e .gitignore
 - [MSYS_NUOVA](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
 - [MSYS_OLD](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
@@ -731,6 +782,8 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 **N**
 - [navigatore](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
 - [Navigatore e salvataggi](#4-navigatore-e-salvataggi) - sezione
+- [navigatore principale](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
+- [NAVIGATORE PRINCIPALE: opzioni e uso](#navigatore-principale-opzioni-e-uso) - paragrafo
 - [Navigatori: regole (da rispettare a ogni modifica o nuovo progetto)](#navigatori-regole-da-rispettare-a-ogni-modifica-o-nuovo-progetto) - paragrafo
 - [nomi](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 - [Nomi, codici e struttura](#2-nomi-codici-e-struttura) - sezione
@@ -738,6 +791,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 **O**
 - [OBJECT](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
 - [operazioni collettive](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
+- [opzioni](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 
 **P**
 - [Progetto e microprogetto](#2-2-progetto-e-microprogetto) - paragrafo
@@ -752,6 +806,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [query](#9-esempi-di-costruzione-microprogetto-msys-df14) - parola chiave, sezione: Esempi di costruzione
 
 **R**
+- [R](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 - [R1](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
 - [R1 Responsabilita' e proprietario](#r1-responsabilita-e-proprietario) - paragrafo
 - [R2](#8-regole-generali-r1-r9) - parola chiave, sezione: Regole generali R1-R9
@@ -778,6 +833,7 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 
 **S**
 - [S](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
+- [S](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 - [salvataggi](#4-navigatore-e-salvataggi) - parola chiave, sezione: Navigatore e salvataggi
 - [salvataggi](#7-allineamento-dopo-ogni-modifica) - parola chiave, sezione: Allineamento dopo ogni modifica
 - [Salvataggi di .git e .gitignore](#10-salvataggi-di-git-e-gitignore) - sezione
@@ -801,10 +857,13 @@ Generato da `00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT\STRUMENTI\GENERA_INDI
 - [testo](#3-codice-in-testo-e-hash) - parola chiave, sezione: Codice in testo e hash
 
 **U**
+- [ufficio](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
+- [uso](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 - [UT](#2-nomi-codici-e-struttura) - parola chiave, sezione: Nomi e struttura
 
 **V**
 - [VBA7](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
+- [voci](#navigatore-principale-opzioni-e-uso) - parola chiave, sezione: Navigatore principale: opzioni e uso
 
 **W**
 - [Win64](#1-solo-a-64-bit) - parola chiave, sezione: Solo a 64 bit
